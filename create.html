@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Submit a Riddle✏️</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+    const supabaseUrl = 'https://xobmlhuxghyfdmxukp.supabase.co';
+    const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3Mi...'; // paste full anon key
+    const supabase = createClient(supabaseUrl, supabaseKey);
+    window.supabase = supabase;
+  </script>
+</head>
+<body>
+  <h1>✏️ Submit a Riddle</h1>
+  <form id="riddle-form">
+    <input name="question" placeholder="Riddle question" required />
+    <input name="answer" placeholder="Answer" required />
+    <select name="difficulty">
+      <option value="easy">Easy</option>
+      <option value="medium">Medium</option>
+      <option value="hard">Hard</option>
+    </select>
+    <select name="category">
+      <option value="logic">Logic</option>
+      <option value="abstract">Abstract</option>
+      <option value="wordplay">Wordplay</option>
+    </select>
+    <button type="submit">Submit</button>
+  </form>
+
+  <script type="module">
+    const form = document.getElementById('riddle-form');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = {
+        question: form.question.value,
+        answer: form.answer.value,
+        difficulty: form.difficulty.value,
+        category: form.category.value,
+        approved: false
+      };
+      const { error } = await window.supabase.from('riddles').insert(data);
+      if (error) alert('❌ Error submitting riddle');
+      else {
+        alert('✅ Riddle submitted!');
+        form.reset();
+      }
+    });
+  </script>
+</body>
+</html>

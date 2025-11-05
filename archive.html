@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Riddle Archive 📚</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+    const supabase = createClient(
+      'https://xobmlhuxghyfdmxukp.supabase.co',
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3Mi...'
+    );
+    window.supabase = supabase;
+  </script>
+</head>
+<body>
+  <main>
+    <h1>📚 Riddle Archive</h1>
+    <div id="riddle-grid">Loading...</div>
+  </main>
+
+  <script type="module">
+    const grid = document.getElementById('riddle-grid');
+
+    async function loadRiddles() {
+      const { data, error } = await window.supabase
+        .from('riddles')
+        .select('*')
+        .eq('approved', true);
+
+      if (error) {
+        grid.innerHTML = '<p>Error loading riddles.</p>';
+        return;
+      }
+
+      grid.innerHTML = '';
+      data.forEach(riddle => {
+        const card = document.createElement('div');
+        card.className = 'riddle-card';
+        card.innerHTML = `
+          <p><strong>${riddle.question}</strong></p>
+          <span>Difficulty: ${riddle.difficulty} • Category: ${riddle.category}</span>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    loadRiddles();
+
+    window.supabase
+      .channel('riddles')
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'riddles' }, loadRiddles)
+      .subscribe();
+  </script>
+</body>
+</html>

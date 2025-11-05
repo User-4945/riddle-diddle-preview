@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Riddle Diddle 🧩</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="favicon.ico" type="image/x-icon" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <button id="theme-toggle" aria-label="Toggle theme">🌙</button>
+
+  <header>
+    <h1>🧩 Riddle Diddle</h1>
+    <nav class="nav-buttons">
+      <a href="create.html">✏️ Create</a>
+      <a href="archive.html">📚 Archive</a>
+      <a href="about.html">💡 About</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h2>Welcome to Riddle Diddle</h2>
+      <p>Challenge your mind. Share your cleverness. Explore riddles from around the world.</p>
+      <div class="cta-buttons">
+        <a href="create.html" class="cta-button">Submit a Riddle</a>
+        <a href="archive.html" class="cta-button secondary">Browse Riddles</a>
+      </div>
+    </section>
+
+    <section class="featured">
+      <h3>✨ Featured Riddles</h3>
+      <div class="riddle-grid">
+        <div class="riddle-card">
+          <p><strong>What has keys but can't open locks?</strong></p>
+          <span class="tag">Category: Wordplay</span>
+        </div>
+        <div class="riddle-card">
+          <p><strong>I speak without a mouth and hear without ears. What am I?</strong></p>
+          <span class="tag">Category: Logic</span>
+        </div>
+        <div class="riddle-card">
+          <p><strong>The more you take, the more you leave behind. What is it?</strong></p>
+          <span class="tag">Category: Abstract</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>FUN Studios • Built for curious minds</p>
+  </footer>
+
+  <script>
+    const toggleBtn = document.getElementById("theme-toggle");
+    const body = document.body;
+    function applyTheme(theme) {
+      body.classList.toggle("dark", theme === "dark");
+      toggleBtn.textContent = theme === "dark" ? "🌞" : "🌙";
+      localStorage.setItem("theme", theme);
+    }
+    toggleBtn.addEventListener("click", () => {
+      const newTheme = body.classList.contains("dark") ? "light" : "dark";
+      applyTheme(newTheme);
+    });
+    window.addEventListener("load", () => {
+      const savedTheme = localStorage.getItem("theme");
+      applyTheme(savedTheme || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+    });
+  </script>
+</body>
+</html>

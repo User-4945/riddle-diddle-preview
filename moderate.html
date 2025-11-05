@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Moderate Riddles 🛠️</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+    const supabase = createClient(
+      'https://xobmlhuxghyfdmxukp.supabase.co',
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3Mi...'
+    );
+    window.supabase = supabase;
+  </script>
+</head>
+<body>
+  <main>
+    <h1>🛠️ Moderate Riddles</h1>
+    <div id="moderation-panel">Checking login...</div>
+  </main>
+
+  <script type="module">
+    const panel = document.getElementById('moderation-panel');
+
+    const { data: { session } } = await window.supabase.auth.getSession();
+    if (!session) {
+      window.location.href = 'login.html';
+    }
+
+    async function loadRiddles() {
+      const { data, error } = await window.supabase
+        .from('riddles')
+        .select('*')
+        .eq('approved', false);
+
+      if (error) {
+        panel.innerHTML = '<p>Error loading riddles.</p>';
+        return;
+      }
+
+      panel.innerHTML = '';
+      data.forEach(riddle => {
+        const card = document.createElement('div');
+        card.className = 'mod-card';
+        card.innerHTML = `
+          <p><strong>Riddle:</strong> ${riddle.question}</p>
+          <p><strong>Answer:</strong> ${riddle.answer}</p>
+          <p><strong>Difficulty:</strong> ${riddle.difficulty} • <strong>Category:</strong> ${riddle.category}</p>
+          <button>✅ Approve</button>
+        `;
+        card.querySelector('button').onclick = async () => {
+          await window.supabase
+            .from('riddles')
+            .update({ approved: true })
+            .eq('id', riddle.id);
+          card.remove();
+        };
+        panel.appendChild(card);
+      });
+    }
+
+    loadRiddles();
+
+    window.supabase
+      .channel('riddles')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'riddles' }, loadRiddles)
+      .subscribe();
+  </script>
+</body>
+</html>
