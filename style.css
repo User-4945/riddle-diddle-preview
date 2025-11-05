@@ -1,0 +1,54 @@
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: #fef8f0;
+  color: #333;
+  margin: 0;
+  padding: 2rem;
+}
+
+h1 {
+  color: #ff6f61;
+  text-align: center;
+}
+
+form, .riddle-card, .mod-card {
+  background: #fff;
+  border: 2px solid #ffe0b2;
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem auto;
+  max-width: 500px;
+  box-shadow: 2px 2px 8px rgba(0,0,0,0.05);
+}
+
+input, select, button {
+  display: block;
+  width: 100%;
+  margin: 0.5rem 0;
+  padding: 0.5rem;
+  font-size: 1rem;
+}
+
+button {
+  background: #ff6f61;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #e65c50;
+}
+
+#riddle-grid, #moderation-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.login-container {
+  max-width: 400px;
+  margin: 5rem auto;
+  text-align: center;
+}
