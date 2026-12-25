@@ -77,6 +77,7 @@ function displayRiddle(question, answer, difficulty, category, source) {
   riddleText.dataset.answer = answer.toLowerCase();
   riddleText.dataset.difficulty = difficulty;
   riddleText.dataset.category = category;
+  riddleText.dataset.solved = "false";
 
   const meta = document.getElementById("riddle-meta");
   meta.textContent = `🧩 Difficulty: ${difficulty} • Category: ${category} • Source: ${source}`;
@@ -109,10 +110,17 @@ function checkAnswer() {
     return;
   }
 
+  if (document.getElementById("riddle-text").dataset.solved === "true") {
+    feedback.textContent = "✅ Already solved. Load another riddle!";
+    feedback.style.color = "green";
+    return;
+  }
+
   if (userAnswer === correct) {
     feedback.textContent = "✅ Correct!";
     feedback.style.color = "green";
     document.getElementById("show-answer-btn").style.display = "none";
+    document.getElementById("riddle-text").dataset.solved = "true";
     updateStreak(true);
   } else {
     feedback.textContent = "❌ Try again!";
