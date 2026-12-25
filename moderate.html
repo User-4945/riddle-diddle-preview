@@ -2,10 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta name="robots" content="noindex" />
   <title>Moderate Riddles 🛠️</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="stylesheet" href="style.css" />
   <script type="module">
+
     import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
     const supabase = createClient(
       'https://xobmlhuxghyfdmxukp.supabase.co',
@@ -21,6 +23,8 @@
   </main>
 
   <script type="module">
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;",'\'':"&#39;"}[c]));
+
     const panel = document.getElementById('moderation-panel');
 
     const { data: { session } } = await window.supabase.auth.getSession();
@@ -44,9 +48,9 @@
         const card = document.createElement('div');
         card.className = 'mod-card';
         card.innerHTML = `
-          <p><strong>Riddle:</strong> ${riddle.question}</p>
-          <p><strong>Answer:</strong> ${riddle.answer}</p>
-          <p><strong>Difficulty:</strong> ${riddle.difficulty} • <strong>Category:</strong> ${riddle.category}</p>
+          <p><strong>Riddle:</strong> ${esc(riddle.question)}</p>
+          <p><strong>Answer:</strong> ${esc(riddle.answer)}</p>
+          <p><strong>Difficulty:</strong> ${esc(riddle.difficulty)} • <strong>Category:</strong> ${esc(riddle.category)}</p>
           <button>✅ Approve</button>
         `;
         card.querySelector('button').onclick = async () => {
