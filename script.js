@@ -46,11 +46,20 @@ function loadRiddle() {
   displayRiddle(riddle.question, riddle.answer, riddle.difficulty, riddle.category, "Local");
 }
 
+// 🔑 API Ninjas key. Anything in front-end code is public, so keep your real key out of the repo.
+// Get one at https://api-ninjas.com and paste it here on your own machine only.
+const API_NINJAS_KEY = "";
+
 // 🌐 Load riddle from API Ninjas
 async function fetchRiddleFromAPI() {
+  if (!API_NINJAS_KEY) {
+    document.getElementById("riddle-text").textContent = "⚠️ Add an API Ninjas key in script.js to use this.";
+    return;
+  }
+
   try {
     const response = await fetch("https://api.api-ninjas.com/v1/riddles", {
-      headers: { "X-Api-Key": "e+n+7RNKfJfrR5EF7RfdKQ==S9YxG7C6i5oOuo6D" }
+      headers: { "X-Api-Key": API_NINJAS_KEY }
     });
     const data = await response.json();
     const riddle = data[0];
@@ -77,12 +86,22 @@ function displayRiddle(question, answer, difficulty, category, source) {
   document.getElementById("show-answer-btn").style.display = "none";
 }
 
+// 🔤 Lowercase, strip punctuation, and drop a leading "a", "an" or "the" so "A map" and "map" both match
+function normalizeAnswer(text) {
+  return text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^(a|an|the)\s+/, "");
+}
+
 // ✅ Answer checking
 function checkAnswer() {
   const input = document.getElementById("answer");
   const feedback = document.getElementById("feedback");
-  const correct = document.getElementById("riddle-text").dataset.answer;
-  const userAnswer = input.value.trim().toLowerCase();
+  const correct = normalizeAnswer(document.getElementById("riddle-text").dataset.answer);
+  const userAnswer = normalizeAnswer(input.value);
 
   if (!userAnswer) {
     feedback.textContent = "❌ Please enter an answer.";
@@ -90,7 +109,7 @@ function checkAnswer() {
     return;
   }
 
-  if (userAnswer === correct || correct.includes(userAnswer)) {
+  if (userAnswer === correct) {
     feedback.textContent = "✅ Correct!";
     feedback.style.color = "green";
     document.getElementById("show-answer-btn").style.display = "none";
