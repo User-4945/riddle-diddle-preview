@@ -52,3 +52,21 @@ unsigned, so "Update now" opens the releases page instead.
 
 To publish a new version: bump `version` in `package.json`, merge, then run the "Build desktop app" workflow.
 It creates a prerelease named `v<version>` containing the installers.
+
+
+## Accounts (v0.2.3)
+Optional email/password accounts (Supabase Auth) sync your progress between devices. Guests can still play.
+Admin access comes from the `admins` table and is enforced by the database (`is_admin()` + RLS), not by the page.
+
+Setup for a new Supabase project: apply `supabase/migrations/*.sql`, then see the upgrade notes in
+[CHANGELOG.md](CHANGELOG.md). Only the public anon key is used in the browser. Never put the service-role key in this repo.
+
+### Tests
+    node --test progress.test.mjs        # progress/streak logic
+    cd supabase/tests && npm install && npm test   # runs the migration on an in-memory Postgres and checks RLS, admin and sync
+
+### Security notes
+- Row Level Security protects `user_progress`, `admins`, `scores` and `riddles`.
+- Points are computed by the client, like the leaderboard, so a determined user could cheat their own score.
+  Server-side answer checking would need answers hidden from the client; that is future work.
+- Security headers live in `vercel.json`.

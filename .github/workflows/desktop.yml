@@ -19,10 +19,28 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - run: npm install
-      # Builds the installers and publishes them (with the auto-update metadata) to a prerelease tagged v<version>.
-      - run: npx electron-builder --publish always
+      # Only main (or a desktop-v* tag) may publish a release. Any other branch builds and uploads artifacts only.
+      - name: Build and publish prerelease
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/desktop-v')
+        run: npx electron-builder --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CSC_IDENTITY_AUTO_DISCOVERY: false
+      - name: Build only (no publish)
+        if: github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/desktop-v')
+        run: npx electron-builder --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+      - name: Upload build output (non-publishing builds)
+        if: github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/desktop-v')
+        uses: actions/upload-artifact@v4
+        with:
+          name: riddle-diddle-${{ matrix.os }}
+          path: |
+            desktop/dist/*.exe
+            desktop/dist/*.dmg
+            desktop/dist/*.AppImage
+            desktop/dist/*.deb
+          retention-days: 7
