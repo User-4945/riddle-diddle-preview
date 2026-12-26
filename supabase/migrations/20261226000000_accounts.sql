@@ -1,4 +1,4 @@
--- Riddle Diddle Preview v0.2.1: email/password accounts, synced progress, server-side admin checks.
+-- Riddle Diddle Preview v0.2.3: email/password accounts, synced progress, server-side admin checks.
 -- Safe to re-run. Review before applying; it replaces the email-based admin policies.
 
 -- ---------------------------------------------------------------- admins
@@ -12,6 +12,8 @@ drop policy if exists "admins can read own row" on public.admins;
 create policy "admins can read own row" on public.admins
   for select to authenticated using (user_id = (select auth.uid()));
 -- No insert/update/delete policies: admins can only be added with SQL / the service role.
+revoke all on public.admins from anon;
+revoke insert, update, delete on public.admins from authenticated;
 
 -- Seed the existing admin accounts (by e-mail, one time) so they keep working.
 insert into public.admins (user_id)
@@ -21,7 +23,7 @@ on conflict do nothing;
 
 create or replace function public.is_admin()
 returns boolean
-language sql stable security definer
+language sql stable security invoker   -- runs as the caller; RLS lets each user read only their own admins row
 set search_path = public
 as $$
   select exists (select 1 from public.admins where user_id = (select auth.uid()));
@@ -69,6 +71,7 @@ create table if not exists public.user_progress (
   updated_at timestamptz not null default now()
 );
 alter table public.user_progress enable row level security;
+revoke all on public.user_progress from anon;
 
 drop policy if exists "own progress: read" on public.user_progress;
 drop policy if exists "own progress: insert" on public.user_progress;

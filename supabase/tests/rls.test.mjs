@@ -73,8 +73,8 @@ test('admins table: members cannot read others, cannot promote themselves', asyn
   assert.equal((await as('authenticated', ALICE, 'select * from public.admins')).rows.length, 0);
   assert.equal((await as('authenticated', ADMIN, 'select * from public.admins')).rows.length, 1);
   await fails(as('authenticated', MALLORY, 'insert into public.admins (user_id) values ($1)', [MALLORY]));
-  const up = await as('authenticated', MALLORY, 'update public.admins set user_id = $1 returning 1', [MALLORY]);
-  assert.equal(up.rows.length, 0);
+  await fails(as('authenticated', MALLORY, 'update public.admins set user_id = $1 returning 1', [MALLORY]));
+  await fails(as('authenticated', MALLORY, 'delete from public.admins'));
   await fails(as('anon', '', 'select * from public.admins'));
 });
 

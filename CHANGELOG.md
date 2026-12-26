@@ -1,6 +1,9 @@
 # Changelog
 
-## v0.2.1 (early access)
+## v0.2.3 (early access)
+
+This release also supersedes v0.2.1 (installer wizard, icon, first-run setup), which was published earlier today.
+v0.2.2 was skipped so the desktop app, website and database changes share one version.
 
 ### Accounts and sync
 - Email/password accounts with Supabase Auth: sign up, log in, log out, email verification, password reset.

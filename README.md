@@ -54,7 +54,7 @@ To publish a new version: bump `version` in `package.json`, merge, then run the 
 It creates a prerelease named `v<version>` containing the installers.
 
 
-## Accounts (v0.2.1)
+## Accounts (v0.2.3)
 Optional email/password accounts (Supabase Auth) sync your progress between devices. Guests can still play.
 Admin access comes from the `admins` table and is enforced by the database (`is_admin()` + RLS), not by the page.
 

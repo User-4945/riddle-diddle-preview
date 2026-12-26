@@ -15,7 +15,7 @@ automatically by GitHub Actions when you push a tag like `desktop-v0.1.0`. Insta
 
 The early-access builds are unsigned, so Windows SmartScreen and macOS Gatekeeper will warn on first launch.
 
-## Security model (v0.2.1)
+## Security model (v0.2.3)
 The app treats the website as an untrusted client. It runs with Electron's sandbox and context isolation, denies
 every permission request, never exposes IPC to the website, and opens external links only over https. Settings,
 About and Setup are bundled pages with a strict CSP; only they can use the update and settings IPC, and the main
