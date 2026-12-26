@@ -42,11 +42,6 @@
 
       <p id="feedback"></p>
 
-      <div id="save-area" hidden>
-        <label for="player-name">Your name for the leaderboard</label>
-        <input type="text" id="player-name" maxlength="20" placeholder="e.g. Sayul" />
-        <button id="save-score" type="button">Save my points</button>
-      </div>
     </section>
 
     <section class="featured">
@@ -64,7 +59,7 @@
 
   <script type="module">
     import * as acct from './account.js';
-    import { pointsFor, POINTS } from './progress.js';
+    import { pointsFor, POINTS, matchAnswer } from './progress.js';
     import { defaultDisplayName } from './progress.js';
     const supabase = acct.supabase;
 
@@ -84,10 +79,6 @@
     const today = new Date().toISOString().slice(0, 10);
     const dayNumber = Math.floor(Date.parse(today) / 86400000);
     const $ = id => document.getElementById(id);
-
-    function normalize(text) {
-      return text.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, '').replace(/\s+/g, ' ').trim().replace(/^(a|an|the)\s+/, '');
-    }
 
     let riddle = null;
 
@@ -127,19 +118,28 @@
     }
 
     function checkAnswer() {
-      const guess = normalize($('answer').value);
-      if (!guess) {
+      if (!$('answer').value.trim()) {
         $('feedback').textContent = '❌ Please enter an answer.';
         $('feedback').style.color = 'red';
         return;
       }
-      if (guess === normalize(riddle.answer)) {
-        $('feedback').textContent = `✅ Correct! +${POINTS[riddle.difficulty] ?? 10} points`;
+      const result = matchAnswer($('answer').value, riddle.answer);
+      if (result) {
+        const pts = POINTS[riddle.difficulty] ?? 10;
+        const close = result === 'close' ? ` Close enough! The exact answer was "${riddle.answer}".` : '';
+        $('feedback').textContent = `✅ Correct! +${pts} points.${close}`;
         $('feedback').style.color = 'green';
         $('answer-area').hidden = true;
         if (member) { saveMemberScore(); return; }
-        $('save-area').hidden = false;
-        $('player-name').focus();
+        // Guests can play, but only members get on the leaderboard.
+        localStorage.setItem('solved-' + today, riddle.id + '');
+        const note = document.createElement('p');
+        note.append('Want your score on the leaderboard? ');
+        const link = document.createElement('a');
+        link.href = 'account.html';
+        link.textContent = 'Log in or sign up';
+        note.append(link, ' (free). Your progress on this device will be added to your account.');
+        $('feedback').after(note);
       } else {
         $('feedback').textContent = '❌ Not quite. Try again!';
         $('feedback').style.color = 'red';
@@ -152,7 +152,7 @@
         const p = await acct.recordSolve(today, riddle.id, pts, member.user_metadata?.display_name || defaultDisplayName(member.email));
         const name = p.display_name || defaultDisplayName(member.email);
         const { error } = await supabase.from('scores').insert({ name, points: pts, riddle_id: riddle.id, user_id: member.id });
-        if (error) throw error;
+        if (error && error.code !== '23505') throw error;   // 23505 = already on the board today
         showSaved('🏆 Saved to your account! See the leaderboard');
       } catch (e) {
         $('feedback').textContent = '⚠️ Correct, but we could not save it right now. Please try again.';
@@ -170,34 +170,8 @@
       $('feedback').style.color = 'var(--teal)';
     }
 
-    async function saveScore() {
-      const name = $('player-name').value.trim();
-      if (!name) {
-        $('feedback').textContent = '❌ Please enter a name.';
-        $('feedback').style.color = 'red';
-        return;
-      }
-      $('save-score').disabled = true;
-      const { error } = await supabase.from('scores').insert({
-        name: name.slice(0, 20),
-        points: POINTS[riddle.difficulty] ?? 10,
-        riddle_id: riddle.id
-      });
-      if (error) {
-        $('feedback').textContent = '❌ Could not save your score. Please try again.';
-        $('feedback').style.color = 'red';
-        $('save-score').disabled = false;
-        return;
-      }
-      localStorage.setItem('solved-' + today, riddle.id + '');
-      $('save-area').hidden = true;
-      showSaved('🏆 Saved! See the leaderboard');
-    }
-
     $('submit-answer').addEventListener('click', checkAnswer);
     $('answer').addEventListener('keydown', e => { if (e.key === 'Enter') checkAnswer(); });
-    $('save-score').addEventListener('click', saveScore);
-    $('player-name').addEventListener('keydown', e => { if (e.key === 'Enter') saveScore(); });
 
     loadDaily();
   </script>

@@ -1,9 +1,15 @@
 # Changelog
 
-## Unreleased
-- Renamed the product to "Riddle Fiddle" (and the simpler site to "Riddle Fiddle Classic"). Web addresses, repository
-  names and the installer ID are unchanged so links and in-app updates keep working. The desktop app keeps its existing
-  data folder, so you stay logged in. The new desktop name arrives with the next desktop release.
+## v0.2.4 (early access)
+- Renamed to "Riddle Fiddle" (and "Riddle Fiddle Classic" for the simpler site). Web addresses, repository names and the
+  installer ID are unchanged so links and in-app updates keep working. The desktop app keeps its existing data folder,
+  so you stay logged in.
+- The leaderboard is for signed-in members only. Guests can still play and solve the daily riddle, with a prompt to log
+  in or sign up. The database enforces it: only a member can add a score, only under their own id, once per day.
+- The leaderboard now shows total points per member and days solved.
+- Answers are matched more forgivingly: ignores case, punctuation and "a/an/the", accepts small typos (1 edit for
+  5-7 letter answers, 2 for longer), and accepts the answer inside a short sentence. Short answers must still be exact.
+- Upgrade: apply `supabase/migrations/20261226130000_members_only_leaderboard.sql`.
 
 ## v0.2.3 (early access)
 
