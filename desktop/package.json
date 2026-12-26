@@ -1,7 +1,7 @@
 {
   "name": "riddle-diddle-desktop",
   "productName": "Riddle Diddle",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Early access desktop app for Riddle Diddle",
   "author": "FUN Studios",
   "license": "MIT",
@@ -21,13 +21,65 @@
   "build": {
     "appId": "app.vercel.riddlediddle",
     "productName": "Riddle Diddle",
-    "files": ["main.js", "preload.js", "offline.html", "settings.html", "about.html", "window.css", "package.json"],
-    "directories": { "output": "dist" },
-    "publish": [{ "provider": "github", "owner": "User-4945", "repo": "riddle-diddle-preview", "releaseType": "prerelease" }],
-    "win": { "target": ["nsis"] },
-    "nsis": { "oneClick": true, "perMachine": false },
-    "mac": { "target": ["dmg", "zip"], "category": "public.app-category.games" },
-    "linux": { "target": ["AppImage", "deb"], "category": "Game", "maintainer": "FUN Studios" },
-    "artifactName": "RiddleDiddle-${version}-${os}-${arch}.${ext}"
+    "files": [
+      "main.js",
+      "preload.js",
+      "offline.html",
+      "settings.html",
+      "about.html",
+      "setup.html",
+      "window.css",
+      "package.json",
+      "build/icon.png"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "User-4945",
+        "repo": "riddle-diddle-preview",
+        "releaseType": "prerelease"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "allowElevation": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Riddle Diddle",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.games",
+      "icon": "build/icon.png"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Game",
+      "maintainer": "FUN Studios",
+      "icon": "build/icon.png"
+    },
+    "artifactName": "RiddleDiddle-${version}-${os}-${arch}.${ext}",
+    "icon": "build/icon.png"
   }
 }

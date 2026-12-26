@@ -8,7 +8,8 @@ const SITE_HOST = new URL(SITE).host;
 const RELEASES = 'https://github.com/User-4945/riddle-diddle-preview/releases';
 
 // ---------- settings (stored as JSON in the user data folder) ----------
-const DEFAULTS = { autoCheck: true, launchAtLogin: false, openLinksInBrowser: true };
+const DEFAULTS = { autoCheck: true, launchAtLogin: false, setupDone: false };
+const ICON = path.join(__dirname, 'build', 'icon.png');
 const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
 function readSettings() {
   try { return { ...DEFAULTS, ...JSON.parse(fs.readFileSync(settingsFile(), 'utf8')) }; }
@@ -24,6 +25,7 @@ function createMain() {
   mainWin = new BrowserWindow({
     width: 1100, height: 800, minWidth: 380, minHeight: 560,
     title: 'Riddle Diddle',
+    icon: ICON,
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
   mainWin.loadURL(SITE);
@@ -49,6 +51,8 @@ function openPanel(name, title, size) {
   const win = new BrowserWindow({
     width: size[0], height: size[1], title, resizable: false, minimizable: false,
     parent: mainWin || undefined,
+    icon: ICON,
+    modal: name === 'setup',
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -61,6 +65,7 @@ function openPanel(name, title, size) {
 }
 const openSettings = () => openPanel('settings', 'Settings', [520, 560]);
 const openAbout = () => openPanel('about', 'About Riddle Diddle', [460, 480]);
+const openSetup = () => openPanel('setup', 'Welcome to Riddle Diddle', [520, 540]);
 
 // ---------- updates ----------
 autoUpdater.autoDownload = false;
@@ -111,7 +116,8 @@ ipcMain.handle('update:download', async () => {
   catch (e) { pushStatus({ state: 'error', message: String(e.message || e).slice(0, 200) }); }
 });
 // Runs the downloaded installer, then relaunches the app.
-ipcMain.handle('update:install', () => autoUpdater.quitAndInstall(false, true));
+// Silent (no wizard) so updates run by themselves, then the app relaunches.
+ipcMain.handle('update:install', () => autoUpdater.quitAndInstall(true, true));
 ipcMain.handle('open-external', (_e, url) => {
   if (typeof url === 'string' && /^https:\/\//.test(url)) shell.openExternal(url);
 });
@@ -146,6 +152,7 @@ function buildMenu() {
 app.whenReady().then(() => {
   buildMenu();
   createMain();
+  if (!readSettings().setupDone) setTimeout(openSetup, 1200); // first-run setup
   if (readSettings().autoCheck) setTimeout(checkForUpdates, 5000);
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createMain(); });
 });
