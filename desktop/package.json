@@ -5,6 +5,7 @@
   "description": "Early access desktop app for Riddle Diddle",
   "author": "FUN Studios",
   "license": "MIT",
+  "homepage": "https://riddle-diddle-preview.vercel.app",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
