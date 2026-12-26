@@ -2,47 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="robots" content="noindex" />
-  <title>Login to Moderate 🛡️</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="stylesheet" href="style.css" />
-  <script type="module">
-    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-    const supabase = createClient(
-      'https://kvnadhknocxbcbiyobil.supabase.co',
-      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt2bmFkaGtub2N4YmNiaXlvYmlsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyMTgwNzAsImV4cCI6MjExMzc5NDA3MH0.TOhkJGIEFTQ80AosYDTMdACmE2TIE1ysoJWUarzE6yg'
-    );
-    window.supabase = supabase;
-  </script>
+  <title>Log in • Riddle Diddle</title>
+  <meta http-equiv="refresh" content="0; url=account.html" />
+  <link rel="canonical" href="account.html" />
 </head>
 <body>
-  <main class="login-container">
-    <h1>🛡️ Moderator Login</h1>
-    <form id="login-form">
-      <input type="email" name="email" placeholder="Email" required />
-      <input type="password" name="password" placeholder="Password" required />
-      <button type="submit">Login</button>
-    </form>
-    <p id="login-status"></p>
-  </main>
-
-  <script type="module">
-    const form = document.getElementById('login-form');
-    const status = document.getElementById('login-status');
-
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const email = form.email.value;
-      const password = form.password.value;
-
-      const { error } = await window.supabase.auth.signInWithPassword({ email, password });
-      if (error) {
-        status.textContent = '❌ Login failed: ' + error.message;
-      } else {
-        status.textContent = '✅ Logged in! Redirecting...';
-        setTimeout(() => window.location.href = 'moderate.html', 1000);
-      }
-    });
-  </script>
+  <p>Moderator and member login now live on the <a href="account.html">account page</a>.</p>
+  <script>location.replace('account.html');</script>
 </body>
 </html>

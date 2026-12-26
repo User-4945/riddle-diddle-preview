@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8" /><title>Welcome</title>
+<html lang="en"><head><meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'" /><title>Welcome</title>
 <link rel="stylesheet" href="window.css" />
 <style>.step{display:none}.step.on{display:block}.dots{display:flex;gap:.4rem;justify-content:center;margin-top:1rem}.dots i{width:9px;height:9px;border-radius:50%;background:var(--border)}.dots i.on{background:var(--accent)}.nav{display:flex;justify-content:space-between;margin-top:1.25rem}button.ghost{background:none;color:var(--muted);font-weight:600}</style></head>
 <body>
@@ -21,23 +22,5 @@
   </div>
   <div class="dots"><i class="on"></i><i></i><i></i></div>
   <div class="nav"><button class="ghost" id="back" type="button" disabled>Back</button><button id="next" type="button">Next</button></div>
-  <script>
-    let n = 1;
-    const $ = (id) => document.getElementById(id);
-    window.desktop.getSettings().then((s) => { $("autoCheck").checked = !!s.autoCheck; $("launchAtLogin").checked = !!s.launchAtLogin; });
-    for (const k of ["autoCheck", "launchAtLogin"]) $(k).addEventListener("change", () => window.desktop.setSetting(k, $(k).checked));
-    function show() {
-      for (let i = 1; i <= 3; i++) $("s" + i).classList.toggle("on", i === n);
-      document.querySelectorAll(".dots i").forEach((d, i) => d.classList.toggle("on", i === n - 1));
-      $("back").disabled = n === 1;
-      $("next").textContent = n === 3 ? "Start playing" : "Next";
-    }
-    $("back").addEventListener("click", () => { n--; show(); });
-    $("next").addEventListener("click", async () => {
-      if (n < 3) { n++; show(); return; }
-      await window.desktop.setSetting("setupDone", true);
-      window.close();
-    });
-    window.addEventListener("beforeunload", () => window.desktop.setSetting("setupDone", true));
-  </script>
+  <script src="setup.js"></script>
 </body></html>

@@ -1,4 +1,5 @@
-const { app, BrowserWindow, shell, Menu, ipcMain } = require('electron');
+const { app, BrowserWindow, shell, Menu, ipcMain, session } = require('electron');
+const { pathToFileURL } = require('url');
 const { autoUpdater } = require('electron-updater');
 const path = require('path');
 const fs = require('fs');
@@ -10,6 +11,23 @@ const RELEASES = 'https://github.com/User-4945/riddle-diddle-preview/releases';
 // ---------- settings (stored as JSON in the user data folder) ----------
 const DEFAULTS = { autoCheck: true, launchAtLogin: false, setupDone: false };
 const ICON = path.join(__dirname, 'build', 'icon.png');
+const PARTITION = 'persist:riddle-diddle';   // keeps the Supabase login between launches, isolated from other sessions
+const APP_URL_PREFIX = pathToFileURL(__dirname + path.sep).href;
+const IS_DEV = !app.isPackaged;
+
+app.enableSandbox();
+
+// Treat the remote site as untrusted: https + exact host only (URL parsing, not string prefixes).
+function isOurSite(url) {
+  try { const u = new URL(url); return u.protocol === 'https:' && u.host === SITE_HOST; } catch { return false; }
+}
+// IPC is only ever accepted from our own bundled pages, never from the website.
+function trusted(event) {
+  try { return !!event.senderFrame && event.senderFrame.url.startsWith(APP_URL_PREFIX); } catch { return false; }
+}
+function openExternalSafe(url) {
+  try { const u = new URL(url); if (u.protocol === 'https:') shell.openExternal(u.href); } catch { /* ignore */ }
+}
 const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
 function readSettings() {
   try { return { ...DEFAULTS, ...JSON.parse(fs.readFileSync(settingsFile(), 'utf8')) }; }
@@ -26,7 +44,10 @@ function createMain() {
     width: 1100, height: 800, minWidth: 380, minHeight: 560,
     title: 'Riddle Diddle',
     icon: ICON,
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
+    webPreferences: {
+      partition: PARTITION, contextIsolation: true, nodeIntegration: false, sandbox: true,
+      webSecurity: true, allowRunningInsecureContent: false, devTools: IS_DEV,
+    },
   });
   mainWin.loadURL(SITE);
 
@@ -34,14 +55,13 @@ function createMain() {
     if (isMainFrame && code !== -3) mainWin.loadFile(path.join(__dirname, 'offline.html'));
   });
 
-  const isOurs = (url) => { try { return new URL(url).host === SITE_HOST; } catch { return false; } };
   mainWin.webContents.setWindowOpenHandler(({ url }) => {
-    if (isOurs(url)) return { action: 'allow' };
-    shell.openExternal(url);
+    if (isOurSite(url)) return { action: 'allow' };
+    openExternalSafe(url);
     return { action: 'deny' };
   });
   mainWin.webContents.on('will-navigate', (e, url) => {
-    if (!isOurs(url) && !url.startsWith('file://')) { e.preventDefault(); shell.openExternal(url); }
+    if (!isOurSite(url) && !url.startsWith(APP_URL_PREFIX)) { e.preventDefault(); openExternalSafe(url); }
   });
   mainWin.on('closed', () => { mainWin = null; });
 }
@@ -56,10 +76,12 @@ function openPanel(name, title, size) {
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
-      contextIsolation: true, nodeIntegration: false, sandbox: true,
+      contextIsolation: true, nodeIntegration: false, sandbox: true, devTools: IS_DEV,
     },
   });
   win.setMenuBarVisibility(false);
+  win.webContents.on('will-navigate', (e) => e.preventDefault());
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.loadFile(path.join(__dirname, `${name}.html`));
   panels[name] = win;
 }
@@ -96,31 +118,31 @@ async function checkForUpdates() {
   catch (e) { pushStatus({ state: 'error', message: String(e.message || e).slice(0, 200) }); }
 }
 
-ipcMain.handle('info', () => ({
+ipcMain.handle('info', (e) => !trusted(e) ? null : ({
   version: app.getVersion(), electron: process.versions.electron, platform: process.platform,
   site: SITE, releases: RELEASES, update: updateState,
 }));
-ipcMain.handle('settings:get', () => readSettings());
-ipcMain.handle('settings:set', (_e, key, value) => {
+ipcMain.handle('settings:get', (e) => (trusted(e) ? readSettings() : null));
+ipcMain.handle('settings:set', (e, key, value) => {
+  if (!trusted(e)) return null;
   if (!(key in DEFAULTS) || typeof value !== 'boolean') return readSettings();
   const s = { ...readSettings(), [key]: value };
   writeSettings(s);
   if (key === 'launchAtLogin') app.setLoginItemSettings({ openAtLogin: value });
   return s;
 });
-ipcMain.handle('update:check', () => checkForUpdates());
-ipcMain.handle('update:download', async () => {
+ipcMain.handle('update:check', (e) => { if (trusted(e)) return checkForUpdates(); });
+ipcMain.handle('update:download', async (e) => {
+  if (!trusted(e)) return;
   // macOS builds are unsigned, so in-place install can't work there; send people to the release page.
-  if (process.platform === 'darwin') { shell.openExternal(RELEASES); return; }
+  if (process.platform === 'darwin') { openExternalSafe(RELEASES); return; }
   try { await autoUpdater.downloadUpdate(); }
   catch (e) { pushStatus({ state: 'error', message: String(e.message || e).slice(0, 200) }); }
 });
 // Runs the downloaded installer, then relaunches the app.
 // Silent (no wizard) so updates run by themselves, then the app relaunches.
-ipcMain.handle('update:install', () => autoUpdater.quitAndInstall(true, true));
-ipcMain.handle('open-external', (_e, url) => {
-  if (typeof url === 'string' && /^https:\/\//.test(url)) shell.openExternal(url);
-});
+ipcMain.handle('update:install', (e) => { if (trusted(e)) autoUpdater.quitAndInstall(true, true); });
+ipcMain.handle('open-external', (e, url) => { if (trusted(e) && typeof url === 'string') openExternalSafe(url); });
 
 // ---------- menu ----------
 function buildMenu() {
@@ -129,6 +151,10 @@ function buildMenu() {
     { label: 'About Riddle Diddle', click: openAbout },
     { label: 'Check for Updates…', click: () => { openSettings(); checkForUpdates(); } },
     { label: 'Settings…', accelerator: 'CmdOrCtrl+,', click: openSettings },
+    { label: 'Sign out and clear app data', click: async () => {
+        await session.fromPartition(PARTITION).clearStorageData();
+        if (mainWin) mainWin.loadURL(SITE);
+      } },
     { type: 'separator' },
     isMac ? { role: 'quit' } : { role: 'quit', label: 'Exit' },
   ];
@@ -140,8 +166,8 @@ function buildMenu() {
       { role: 'zoomIn' }, { role: 'zoomOut' }, { role: 'resetZoom' },
     ] },
     { label: 'Help', submenu: [
-      { label: 'Report an issue or suggest a feature', click: () => shell.openExternal('https://github.com/User-4945/riddle-diddle-preview/issues/new/choose') },
-      { label: 'Release notes', click: () => shell.openExternal(RELEASES) },
+      { label: 'Report an issue or suggest a feature', click: () => openExternalSafe('https://github.com/User-4945/riddle-diddle-preview/issues/new/choose') },
+      { label: 'Release notes', click: () => openExternalSafe(RELEASES) },
       ...(isMac ? [] : [{ type: 'separator' }, { label: 'About Riddle Diddle', click: openAbout }]),
     ] },
   ];
@@ -149,7 +175,16 @@ function buildMenu() {
 }
 
 // ---------- lifecycle ----------
+// Global guards: no webviews, and deny every permission request (camera, mic, location, notifications...).
+app.on('web-contents-created', (_e, contents) => {
+  contents.on('will-attach-webview', (ev) => ev.preventDefault());
+});
+
 app.whenReady().then(() => {
+  for (const ses of [session.defaultSession, session.fromPartition(PARTITION)]) {
+    ses.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
+    ses.setPermissionCheckHandler(() => false);
+  }
   buildMenu();
   createMain();
   if (!readSettings().setupDone) setTimeout(openSetup, 1200); // first-run setup

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Account • Riddle Diddle</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🧩%3C/text%3E%3C/svg%3E" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <button id="theme-toggle" aria-label="Toggle theme">🌙</button>
+  <header>
+    <h1>👤 Account</h1>
+    <nav class="nav-buttons">
+      <a href="index.html">🏠 Home</a>
+      <a href="archive.html">📚 Archive</a>
+      <a href="leaderboard.html">🏆 Leaderboard</a>
+      <a href="create.html">✏️ Submit</a>
+    </nav>
+  </header>
+
+  <main>
+    <p id="notice" role="status" class="notice" hidden></p>
+
+    <!-- Signed-out -->
+    <section id="guest-view" hidden>
+      <div class="tabs" id="guest-tabs" role="tablist">
+        <button class="tab active" data-pane="login" type="button">Log in</button>
+        <button class="tab" data-pane="signup" type="button">Sign up</button>
+        <button class="tab" data-pane="reset" type="button">Forgot password</button>
+      </div>
+
+      <form id="login-form" class="pane" data-pane="login">
+        <label for="login-email">Email</label>
+        <input id="login-email" type="email" autocomplete="email" required />
+        <label for="login-password">Password</label>
+        <input id="login-password" type="password" autocomplete="current-password" required />
+        <button type="submit">Log in</button>
+        <p><button type="button" id="resend-btn" class="link-btn" hidden>Resend verification email</button></p>
+      </form>
+
+      <form id="signup-form" class="pane" data-pane="signup" hidden>
+        <label for="signup-name">Display name (shown on the leaderboard)</label>
+        <input id="signup-name" type="text" maxlength="20" autocomplete="nickname" required />
+        <label for="signup-email">Email</label>
+        <input id="signup-email" type="email" autocomplete="email" required />
+        <label for="signup-password">Password (8+ characters)</label>
+        <input id="signup-password" type="password" minlength="8" autocomplete="new-password" required />
+        <button type="submit">Create account</button>
+        <p class="hint">We'll email you a link to verify your address. Your progress as a guest on this device is kept and added to your account the first time you log in.</p>
+      </form>
+
+      <form id="reset-form" class="pane" data-pane="reset" hidden>
+        <label for="reset-email">Email</label>
+        <input id="reset-email" type="email" autocomplete="email" required />
+        <button type="submit">Send reset link</button>
+      </form>
+      <p class="hint">No account needed to play. Guests can still solve the daily riddle and use the archive.</p>
+    </section>
+
+    <!-- Arrived from a password reset email -->
+    <section id="recovery-view" hidden>
+      <form id="recovery-form">
+        <h2>Choose a new password</h2>
+        <label for="new-password">New password (8+ characters)</label>
+        <input id="new-password" type="password" minlength="8" autocomplete="new-password" required />
+        <button type="submit">Update password</button>
+      </form>
+    </section>
+
+    <!-- Signed-in -->
+    <section id="member-view" hidden>
+      <div class="tabs" id="member-tabs" role="tablist">
+        <button class="tab active" data-pane="profile" type="button">Profile</button>
+        <button class="tab" data-pane="progress" type="button">Progress</button>
+        <button class="tab" data-pane="admin" type="button" id="admin-tab" hidden>Admin</button>
+      </div>
+
+      <div class="pane about-section" data-pane="profile">
+        <h2>Profile</h2>
+        <p>Signed in as <strong id="profile-email"></strong> <span id="verified-badge" class="tag"></span></p>
+        <form id="name-form">
+          <label for="display-name">Display name</label>
+          <input id="display-name" type="text" maxlength="20" required />
+          <button type="submit">Save name</button>
+        </form>
+        <div class="actions"><button type="button" id="logout-btn">Log out</button></div>
+      </div>
+
+      <div class="pane about-section" data-pane="progress" hidden>
+        <h2>Your progress</h2>
+        <p class="hint" id="sync-status">Synced to your account.</p>
+        <div class="stats">
+          <div><strong id="stat-points">0</strong><span>points</span></div>
+          <div><strong id="stat-streak">0</strong><span>day streak</span></div>
+          <div><strong id="stat-best">0</strong><span>best streak</span></div>
+          <div><strong id="stat-days">0</strong><span>days solved</span></div>
+        </div>
+        <h3>Recent days</h3>
+        <ul id="recent-days" class="leaderboard"></ul>
+      </div>
+
+      <div class="pane about-section" data-pane="admin" hidden>
+        <h2>🛡️ Admin</h2>
+        <div class="stats">
+          <div><strong id="adm-pending">–</strong><span>pending riddles</span></div>
+          <div><strong id="adm-riddles">–</strong><span>total riddles</span></div>
+          <div><strong id="adm-scores">–</strong><span>leaderboard entries</span></div>
+          <div><strong id="adm-members">–</strong><span>member accounts</span></div>
+        </div>
+        <div class="actions">
+          <a class="cta-button" href="moderate.html">Open management tools</a>
+        </div>
+        <h3>Members</h3>
+        <ul id="adm-users" class="leaderboard"></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>FUN Studios • Powered by curiosity</p>
+    <p><a href="https://github.com/User-4945/riddle-diddle-preview/issues/new/choose">Report an issue or suggest a feature</a></p>
+  </footer>
+
+  <script type="module">
+    import * as acct from './account.js';
+    import { totalPoints, currentStreak, bestStreak } from './progress.js';
+
+    const $ = (id) => document.getElementById(id);
+    const supabase = acct.supabase;
+
+    // Theme
+    const toggleBtn = $('theme-toggle');
+    function applyTheme(theme) {
+      document.body.classList.toggle('dark', theme === 'dark');
+      toggleBtn.textContent = theme === 'dark' ? '🌞' : '🌙';
+      localStorage.setItem('theme', theme);
+    }
+    toggleBtn.addEventListener('click', () => applyTheme(document.body.classList.contains('dark') ? 'light' : 'dark'));
+    applyTheme(localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+
+    function notice(msg, kind) {
+      const n = $('notice');
+      n.textContent = msg || '';
+      n.hidden = !msg;
+      n.className = 'notice' + (kind ? ' ' + kind : '');
+    }
+    const friendly = (e) => {
+      const m = (e && e.message) || String(e);
+      if (/Invalid login credentials/i.test(m)) return 'Wrong email or password.';
+      if (/Email not confirmed/i.test(m)) return 'Please verify your email first. Check your inbox.';
+      if (/rate limit/i.test(m)) return 'Too many emails sent recently. Please wait a while and try again.';
+      return m;
+    };
+
+    function showPane(group, name) {
+      document.querySelectorAll(`#${group} .tab`).forEach((t) => t.classList.toggle('active', t.dataset.pane === name));
+      const scope = group === 'guest-tabs' ? '#guest-view' : '#member-view';
+      document.querySelectorAll(`${scope} .pane`).forEach((p) => { p.hidden = p.dataset.pane !== name; });
+    }
+    for (const g of ['guest-tabs', 'member-tabs']) {
+      $(g).addEventListener('click', (e) => { const t = e.target.closest('.tab'); if (t) showPane(g, t.dataset.pane); });
+    }
+
+    // ----- forms -----
+    let lastEmail = '';
+    $('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      notice('');
+      lastEmail = $('login-email').value.trim();
+      const { error } = await acct.logIn(lastEmail, $('login-password').value);
+      if (error) {
+        notice('❌ ' + friendly(error), 'error');
+        $('resend-btn').hidden = !/not confirmed/i.test(error.message);
+      }
+    });
+    $('resend-btn').addEventListener('click', async () => {
+      const { error } = await acct.resendVerification(lastEmail);
+      notice(error ? '❌ ' + friendly(error) : '✅ Verification email sent.', error ? 'error' : 'ok');
+    });
+    $('signup-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      notice('');
+      const { data, error } = await acct.signUp($('signup-email').value.trim(), $('signup-password').value, $('signup-name').value.trim());
+      if (error) return notice('❌ ' + friendly(error), 'error');
+      if (data.session) return; // e-mail confirmation is off: already signed in
+      notice('✅ Check your email and click the link to verify your account, then log in.', 'ok');
+      showPane('guest-tabs', 'login');
+    });
+    $('reset-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const { error } = await acct.sendPasswordReset($('reset-email').value.trim());
+      notice(error ? '❌ ' + friendly(error) : '✅ If that email has an account, a reset link is on its way.', error ? 'error' : 'ok');
+    });
+    $('recovery-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const { error } = await acct.setNewPassword($('new-password').value);
+      if (error) return notice('❌ ' + friendly(error), 'error');
+      notice('✅ Password updated.', 'ok');
+      $('recovery-view').hidden = true;
+      await render();
+    });
+    $('logout-btn').addEventListener('click', async () => { await acct.logOut(); notice('You are logged out. Guest play still works.', 'ok'); });
+
+    let progress = null;
+    $('name-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const user = await acct.getUser();
+      const { error } = await acct.saveDisplayName(user.id, $('display-name').value.trim());
+      notice(error ? '❌ ' + friendly(error) : '✅ Name saved.', error ? 'error' : 'ok');
+    });
+
+    // ----- rendering -----
+    function li(text) { const x = document.createElement('li'); x.textContent = text; return x; }
+
+    function renderProgress(p) {
+      const today = new Date().toISOString().slice(0, 10);
+      const solved = p.solved || {};
+      $('stat-points').textContent = totalPoints(solved);
+      $('stat-streak').textContent = currentStreak(solved, today);
+      $('stat-best').textContent = bestStreak(solved);
+      $('stat-days').textContent = Object.keys(solved).length;
+      const list = $('recent-days');
+      list.replaceChildren();
+      const days = Object.keys(solved).sort().reverse().slice(0, 14);
+      if (!days.length) list.appendChild(li('No solved riddles yet. Go solve today\'s!'));
+      for (const d of days) list.appendChild(li(`${d}: +${solved[d].pts} points`));
+    }
+
+    async function renderAdmin() {
+      const count = async (q) => (await q).count ?? '–';
+      const head = { count: 'exact', head: true };
+      $('adm-pending').textContent = await count(supabase.from('riddles').select('*', head).eq('approved', false));
+      $('adm-riddles').textContent = await count(supabase.from('riddles').select('*', head));
+      $('adm-scores').textContent = await count(supabase.from('scores').select('*', head));
+      const { data, count: members } = await supabase.from('user_progress')
+        .select('display_name,solved,updated_at', { count: 'exact' }).order('updated_at', { ascending: false }).limit(50);
+      $('adm-members').textContent = members ?? '–';
+      const list = $('adm-users');
+      list.replaceChildren();
+      for (const u of data || []) list.appendChild(li(`${u.display_name || '(no name)'}: ${totalPoints(u.solved || {})} points, ${Object.keys(u.solved || {}).length} days`));
+    }
+
+    async function render() {
+      const user = await acct.getUser();
+      $('guest-view').hidden = !!user;
+      $('member-view').hidden = !user;
+      if (!user) return;
+      $('profile-email').textContent = user.email;
+      $('verified-badge').textContent = user.email_confirmed_at ? '✔ verified' : 'not verified';
+      try {
+        $('sync-status').textContent = 'Syncing…';
+        progress = await acct.loadProgress(user); // also merges guest progress from this device
+        $('display-name').value = progress.display_name || '';
+        renderProgress(progress);
+        $('sync-status').textContent = 'Synced to your account. Your progress follows you to any device.';
+      } catch (e) {
+        $('sync-status').textContent = '⚠️ Could not sync right now: ' + friendly(e);
+      }
+      const admin = await acct.isAdmin();
+      $('admin-tab').hidden = !admin;
+      if (admin) renderAdmin().catch(() => {});
+    }
+
+    supabase.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        $('guest-view').hidden = true; $('member-view').hidden = true; $('recovery-view').hidden = false;
+      } else if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') {
+        if ($('recovery-view').hidden) setTimeout(render, 0);
+      }
+    });
+    render();
+  </script>
+</body>
+</html>

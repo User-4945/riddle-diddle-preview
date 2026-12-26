@@ -12,11 +12,12 @@
     "dist": "electron-builder --publish never"
   },
   "dependencies": {
-    "electron-updater": "^6.3.9"
+    "electron-updater": "^6.8.11"
   },
   "devDependencies": {
-    "electron": "^33.0.0",
-    "electron-builder": "^25.0.0"
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "@electron/fuses": "^1.8.0"
   },
   "build": {
     "appId": "app.vercel.riddlediddle",
@@ -26,8 +27,11 @@
       "preload.js",
       "offline.html",
       "settings.html",
+      "settings.js",
       "about.html",
+      "about.js",
       "setup.html",
+      "setup.js",
       "window.css",
       "package.json",
       "build/icon.png"
@@ -80,6 +84,15 @@
       "icon": "build/icon.png"
     },
     "artifactName": "RiddleDiddle-${version}-${os}-${arch}.${ext}",
-    "icon": "build/icon.png"
+    "icon": "build/icon.png",
+    "asar": true,
+    "electronFuses": {
+      "runAsNode": false,
+      "enableCookieEncryption": true,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "onlyLoadAppFromAsar": true,
+      "grantFileProtocolExtraPrivileges": false
+    }
   }
 }

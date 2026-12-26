@@ -19,6 +19,7 @@
       <a href="archive.html">📚 Archive</a>
       <a href="leaderboard.html">🏆 Leaderboard</a>
       <a href="about.html">💡 About</a>
+      <a href="account.html">👤 Account</a>
     </nav>
   </header>
 
@@ -62,12 +63,10 @@
   </footer>
 
   <script type="module">
-    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-
-    const supabase = createClient(
-      'https://kvnadhknocxbcbiyobil.supabase.co',
-      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt2bmFkaGtub2N4YmNiaXlvYmlsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyMTgwNzAsImV4cCI6MjExMzc5NDA3MH0.TOhkJGIEFTQ80AosYDTMdACmE2TIE1ysoJWUarzE6yg'
-    );
+    import * as acct from './account.js';
+    import { pointsFor, POINTS } from './progress.js';
+    import { defaultDisplayName } from './progress.js';
+    const supabase = acct.supabase;
 
     // Theme
     const toggleBtn = document.getElementById('theme-toggle');
@@ -80,7 +79,8 @@
     applyTheme(localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
 
     // Helpers
-    const POINTS = { easy: 10, medium: 20, hard: 30, unknown: 10 };
+    let member = null;   // signed-in user, or null for guests
+    let memberSolved = {};   // synced progress (members only)
     const today = new Date().toISOString().slice(0, 10);
     const dayNumber = Math.floor(Date.parse(today) / 86400000);
     const $ = id => document.getElementById(id);
@@ -111,7 +111,14 @@
       $('daily-meta').textContent = `${riddle.difficulty} • ${POINTS[riddle.difficulty] ?? 10} points`;
       $('daily-meta').hidden = false;
 
-      if (localStorage.getItem('solved-' + today) === riddle.id + '') {
+      member = await acct.getUser();
+      if (member) {
+        try { memberSolved = (await acct.loadProgress(member)).solved || {}; } catch { memberSolved = {}; }
+      }
+      const alreadySolved = member
+        ? memberSolved[today] && memberSolved[today].id === riddle.id
+        : localStorage.getItem('solved-' + today) === riddle.id + '';
+      if (alreadySolved) {
         $('feedback').textContent = '✅ You already solved today\'s riddle. Come back tomorrow!';
         $('feedback').style.color = 'var(--teal)';
       } else {
@@ -130,12 +137,37 @@
         $('feedback').textContent = `✅ Correct! +${POINTS[riddle.difficulty] ?? 10} points`;
         $('feedback').style.color = 'green';
         $('answer-area').hidden = true;
+        if (member) { saveMemberScore(); return; }
         $('save-area').hidden = false;
         $('player-name').focus();
       } else {
         $('feedback').textContent = '❌ Not quite. Try again!';
         $('feedback').style.color = 'red';
       }
+    }
+
+    async function saveMemberScore() {
+      const pts = pointsFor(riddle.difficulty);
+      try {
+        const p = await acct.recordSolve(today, riddle.id, pts, member.user_metadata?.display_name || defaultDisplayName(member.email));
+        const name = p.display_name || defaultDisplayName(member.email);
+        const { error } = await supabase.from('scores').insert({ name, points: pts, riddle_id: riddle.id, user_id: member.id });
+        if (error) throw error;
+        showSaved('🏆 Saved to your account! See the leaderboard');
+      } catch (e) {
+        $('feedback').textContent = '⚠️ Correct, but we could not save it right now. Please try again.';
+        $('feedback').style.color = 'red';
+        $('answer-area').hidden = false;
+      }
+    }
+
+    function showSaved(text) {
+      $('feedback').innerHTML = '';
+      const link = document.createElement('a');
+      link.href = 'leaderboard.html';
+      link.textContent = text;
+      $('feedback').appendChild(link);
+      $('feedback').style.color = 'var(--teal)';
     }
 
     async function saveScore() {
@@ -159,12 +191,7 @@
       }
       localStorage.setItem('solved-' + today, riddle.id + '');
       $('save-area').hidden = true;
-      $('feedback').innerHTML = '';
-      const link = document.createElement('a');
-      link.href = 'leaderboard.html';
-      link.textContent = '🏆 Saved! See the leaderboard';
-      $('feedback').appendChild(link);
-      $('feedback').style.color = 'var(--teal)';
+      showSaved('🏆 Saved! See the leaderboard');
     }
 
     $('submit-answer').addEventListener('click', checkAnswer);

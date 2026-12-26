@@ -3,7 +3,6 @@
 // API_NINJAS_KEY is read from the environment; it is never sent to the browser.
 const SUPABASE_URL = 'https://kvnadhknocxbcbiyobil.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt2bmFkaGtub2N4YmNiaXlvYmlsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyMTgwNzAsImV4cCI6MjExMzc5NDA3MH0.TOhkJGIEFTQ80AosYDTMdACmE2TIE1ysoJWUarzE6yg';
-const ADMINS = ['sayul2015-2025@hotmail.com', 'sayul24@outlook.com'];
 const BATCH_SIZE = 50;     // riddles per click
 const MAX_ATTEMPTS = 120;  // stop after this many API calls, in case of duplicates
 const DELAY_MS = 150;      // pause between API calls
@@ -19,14 +18,15 @@ module.exports = async (req, res) => {
   const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
   if (!token) return res.status(401).json({ error: 'Log in first' });
 
-  // Check the token with Supabase and make sure it belongs to an admin
-  const userRes = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
-    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` },
+  // Ask the database whether this token belongs to an admin (public.is_admin(), backed by the admins table).
+  const adminRes = await fetch(`${SUPABASE_URL}/rest/v1/rpc/is_admin`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: '{}',
   });
-  if (!userRes.ok) return res.status(401).json({ error: 'Session expired. Log in again.' });
-  const user = await userRes.json();
-  const email = (user.email || '').toLowerCase();
-  if (!ADMINS.includes(email)) return res.status(403).json({ error: 'Not an admin account' });
+  if (adminRes.status === 401) return res.status(401).json({ error: 'Session expired. Log in again.' });
+  if (!adminRes.ok) return res.status(502).json({ error: 'Could not verify admin access' });
+  if ((await adminRes.json()) !== true) return res.status(403).json({ error: 'Not an admin account' });
 
   const key = process.env.API_NINJAS_KEY;
   if (!key) return res.status(500).json({ error: 'API_NINJAS_KEY is not set in Vercel' });
