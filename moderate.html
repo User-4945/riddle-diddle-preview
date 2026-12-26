@@ -25,6 +25,7 @@
         <button type="button" data-tab="all" class="tab">All riddles</button>
         <button type="button" data-tab="scores" class="tab">Leaderboard</button>
       </nav>
+      <button id="import-btn" type="button" hidden>📥 Import up to 50 riddles from API Ninjas</button>
     </section>
     <div id="panel"></div>
   </main>
@@ -50,6 +51,8 @@
     const panel = $('panel');
     const tabs = $('tabs');
     let currentTab = 'pending';
+    let accessToken = null;
+    const importBtn = $('import-btn');
 
     function setStatus(text, color) {
       status.textContent = text;
@@ -198,7 +201,28 @@
         window.location.replace('login.html');
       });
 
+      accessToken = session.access_token;
       tabs.hidden = false;
+      importBtn.hidden = false;
+      importBtn.addEventListener('click', async () => {
+        importBtn.disabled = true;
+        setStatus('Importing from API Ninjas… this can take up to a minute.');
+        try {
+          const r = await fetch('/api/import-riddles', {
+            method: 'POST',
+            headers: { Authorization: 'Bearer ' + accessToken },
+          });
+          const body = await r.json();
+          if (!r.ok) throw new Error(body.error || 'Import failed');
+          const skipped = body.skipped ? `, skipped ${body.skipped} duplicate(s)` : '';
+          setStatus(`✅ Imported ${body.saved} new riddle(s)${skipped}.`, 'green');
+          if (currentTab !== 'scores') loadRiddles(currentTab);
+        } catch (err) {
+          showError(err);
+        } finally {
+          importBtn.disabled = false;
+        }
+      });
       showTab(currentTab);
     }
 
