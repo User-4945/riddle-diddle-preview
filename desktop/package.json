@@ -1,7 +1,7 @@
 {
   "name": "riddle-diddle-desktop",
   "productName": "Riddle Diddle",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Early access desktop app for Riddle Diddle",
   "author": "FUN Studios",
   "license": "MIT",
@@ -9,7 +9,10 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder"
+    "dist": "electron-builder --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
   },
   "devDependencies": {
     "electron": "^33.0.0",
@@ -18,10 +21,12 @@
   "build": {
     "appId": "app.vercel.riddlediddle",
     "productName": "Riddle Diddle",
-    "files": ["main.js", "offline.html", "package.json"],
+    "files": ["main.js", "preload.js", "offline.html", "settings.html", "about.html", "window.css", "package.json"],
     "directories": { "output": "dist" },
-    "win": { "target": ["nsis", "portable"] },
-    "mac": { "target": ["dmg"], "category": "public.app-category.games" },
+    "publish": [{ "provider": "github", "owner": "User-4945", "repo": "riddle-diddle-preview", "releaseType": "prerelease" }],
+    "win": { "target": ["nsis"] },
+    "nsis": { "oneClick": true, "perMachine": false },
+    "mac": { "target": ["dmg", "zip"], "category": "public.app-category.games" },
     "linux": { "target": ["AppImage", "deb"], "category": "Game", "maintainer": "FUN Studios" },
     "artifactName": "RiddleDiddle-${version}-${os}-${arch}.${ext}"
   }

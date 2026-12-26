@@ -44,3 +44,11 @@ The "Load API Ninjas riddle" button needs your own API key. Put it in `API_NINJA
 ## Credits
 
 Created by FUN Studios.
+
+## Updates
+The app uses `electron-updater` against GitHub prereleases. Settings > Updates (also the About window and the
+File menu) can check for a new version, download it, then run the installer and restart. On macOS the builds are
+unsigned, so "Update now" opens the releases page instead.
+
+To publish a new version: bump `version` in `package.json`, merge, then run the "Build desktop app" workflow.
+It creates a prerelease named `v<version>` containing the installers.
