@@ -14,7 +14,18 @@
   </script>
 </head>
 <body>
-  <h1>✏️ Submit a Riddle</h1>
+  <header>
+    <h1>✏️ Submit a Riddle</h1>
+    <nav class="nav-buttons">
+      <a href="index.html">🧩 Today's challenge</a>
+      <a href="archive.html">📚 Archive</a>
+      <a href="create.html">✏️ Submit</a>
+      <a href="leaderboard.html">🏆 Leaderboard</a>
+      <a href="about.html">💡 About</a>
+    </nav>
+  </header>
+
+  <main>
   <form id="riddle-form">
     <input name="question" placeholder="Riddle question" required />
     <input name="answer" placeholder="Answer" required />
@@ -30,6 +41,7 @@
     </select>
     <button type="submit">Submit</button>
   </form>
+  </main>
 
   <script type="module">
     const form = document.getElementById('riddle-form');
