@@ -1,7 +1,7 @@
 {
   "name": "riddle-diddle-desktop",
   "productName": "Riddle Fiddle",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "Early access desktop app for Riddle Fiddle",
   "author": "FUN Studios",
   "license": "MIT",
@@ -91,8 +91,7 @@
       "enableCookieEncryption": true,
       "enableNodeOptionsEnvironmentVariable": false,
       "enableNodeCliInspectArguments": false,
-      "onlyLoadAppFromAsar": true,
-      "grantFileProtocolExtraPrivileges": false
+      "onlyLoadAppFromAsar": true
     }
   }
 }

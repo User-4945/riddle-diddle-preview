@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.2.5 (desktop)
+- Fixed: the Settings, About and Setup windows opened blank in v0.2.3 and v0.2.4. A hardening option
+  (`grantFileProtocolExtraPrivileges` off) stopped the app reading its own bundled pages. It is back to the default; all
+  other hardening stays (sandbox, context isolation, strict CSP, fuses, IPC sender checks).
+- New: an automated test builds the packaged app and checks that those windows render and their scripts run.
+- If you are on 0.2.3 or 0.2.4 the in-app update button is unreachable (that is the bug). Install v0.2.5 from the releases page once.
+
 ## Website update (no desktop release needed)
 - When a guess is only a spelling away from the answer (for example "castle" for "cattle"), the daily challenge now asks
   "Which word did you mean?" with both words as buttons. Picking the exact answer counts; picking the typed word does not.
