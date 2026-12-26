@@ -344,3 +344,12 @@ footer {
 .archive-search p { color: var(--muted); margin: 0.5rem 0 0; font-size: 0.95rem; min-height: 1.2em; }
 .load-more { text-align: center; margin: 1.5rem 0; }
 .load-more button { width: auto; padding: 0.75rem 1.5rem; }
+
+/* Show full / less for long riddles on flashcards */
+.more-btn {
+  width: auto;
+  margin: 0.25rem 0 0;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+  align-self: flex-start;
+}
