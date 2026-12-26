@@ -216,3 +216,11 @@ footer {
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+/* Leaderboard */
+.leaderboard { padding-left: 1.5rem; }
+.leaderboard li { padding: 0.5rem 0; border-bottom: 1px solid var(--border); }
+.leaderboard li:last-child { border-bottom: none; }
+.leaderboard small { color: var(--muted); }
+
+[hidden] { display: none !important; }
