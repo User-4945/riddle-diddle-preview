@@ -48,13 +48,35 @@
       }
 
       grid.innerHTML = '';
+      grid.classList.add('flashcards');
       data.forEach(riddle => {
         const card = document.createElement('div');
-        card.className = 'riddle-card';
+        card.className = 'flashcard';
+        card.tabIndex = 0;
+        card.setAttribute('role', 'button');
+        card.setAttribute('aria-pressed', 'false');
+        card.setAttribute('aria-label', 'Flashcard: tap to reveal the answer');
         card.innerHTML = `
-          <p><strong>${esc(riddle.question)}</strong></p>
-          <span>Difficulty: ${esc(riddle.difficulty)} • Category: ${esc(riddle.category)}</span>
+          <div class="flashcard-inner">
+            <div class="flashcard-face front">
+              <p class="flashcard-label">Riddle · ${esc(riddle.difficulty)} · ${esc(riddle.category)}</p>
+              <p class="flashcard-text">${esc(riddle.question)}</p>
+              <span class="flashcard-hint">Tap or press Enter to reveal</span>
+            </div>
+            <div class="flashcard-face back">
+              <p class="flashcard-label">Answer</p>
+              <p class="flashcard-text">${esc(riddle.answer)}</p>
+            </div>
+          </div>
         `;
+        const flip = () => {
+          const flipped = card.classList.toggle('flipped');
+          card.setAttribute('aria-pressed', String(flipped));
+        };
+        card.addEventListener('click', flip);
+        card.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); }
+        });
         grid.appendChild(card);
       });
     }
