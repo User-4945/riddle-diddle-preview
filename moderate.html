@@ -6,70 +6,127 @@
   <title>Moderate Riddles 🛠️</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="stylesheet" href="style.css" />
-  <script type="module">
+</head>
+<body>
+  <header>
+    <h1>🛠️ Moderate Riddles</h1>
+    <nav class="nav-buttons">
+      <a href="index.html">🧩 Today's challenge</a>
+      <a href="archive.html">📚 Archive</a>
+      <button id="sign-out" type="button" hidden>Sign out</button>
+    </nav>
+  </header>
 
+  <main>
+    <section class="riddle-card">
+      <p id="status" role="status">Checking login…</p>
+    </section>
+    <div id="moderation-panel"></div>
+  </main>
+
+  <footer>
+    <p>FUN Studios • Moderators only</p>
+  </footer>
+
+  <script type="module">
     import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
     const supabase = createClient(
       'https://kvnadhknocxbcbiyobil.supabase.co',
       'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt2bmFkaGtub2N4YmNiaXlvYmlsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyMTgwNzAsImV4cCI6MjExMzc5NDA3MH0.TOhkJGIEFTQ80AosYDTMdACmE2TIE1ysoJWUarzE6yg'
     );
-    window.supabase = supabase;
-  </script>
-</head>
-<body>
-  <main>
-    <h1>🛠️ Moderate Riddles</h1>
-    <div id="moderation-panel">Checking login...</div>
-  </main>
 
-  <script type="module">
-    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;",'\'':"&#39;"}[c]));
-
+    const MODERATORS = ['sayul2015-2025@hotmail.com', 'sayul24@outlook.com'];
+    const status = document.getElementById('status');
     const panel = document.getElementById('moderation-panel');
+    const signOutBtn = document.getElementById('sign-out');
 
-    const { data: { session } } = await window.supabase.auth.getSession();
-    if (!session) {
-      window.location.href = 'login.html';
+    function setStatus(text, color) {
+      status.textContent = text;
+      status.style.color = color || '';
     }
 
     async function loadRiddles() {
-      const { data, error } = await window.supabase
+      setStatus('Loading riddles waiting for review…');
+      const { data, error } = await supabase
         .from('riddles')
         .select('*')
-        .eq('approved', false);
+        .eq('approved', false)
+        .order('id');
 
       if (error) {
-        panel.innerHTML = '<p>Error loading riddles.</p>';
+        setStatus('❌ Could not load riddles: ' + error.message, 'red');
         return;
       }
 
-      panel.innerHTML = '';
+      panel.textContent = '';
+      if (data.length === 0) {
+        setStatus('✅ Nothing waiting for review.', 'green');
+        return;
+      }
+      setStatus(`${data.length} riddle(s) waiting for review.`);
+
       data.forEach(riddle => {
         const card = document.createElement('div');
         card.className = 'mod-card';
-        card.innerHTML = `
-          <p><strong>Riddle:</strong> ${esc(riddle.question)}</p>
-          <p><strong>Answer:</strong> ${esc(riddle.answer)}</p>
-          <p><strong>Difficulty:</strong> ${esc(riddle.difficulty)} • <strong>Category:</strong> ${esc(riddle.category)}</p>
-          <button>✅ Approve</button>
-        `;
-        card.querySelector('button').onclick = async () => {
-          await window.supabase
+
+        const q = document.createElement('p');
+        q.append(Object.assign(document.createElement('strong'), { textContent: 'Riddle: ' }), riddle.question);
+
+        const a = document.createElement('p');
+        a.append(Object.assign(document.createElement('strong'), { textContent: 'Answer: ' }), riddle.answer);
+
+        const meta = document.createElement('p');
+        meta.textContent = `Difficulty: ${riddle.difficulty} • Category: ${riddle.category}`;
+
+        const approve = document.createElement('button');
+        approve.type = 'button';
+        approve.textContent = '✅ Approve';
+        approve.addEventListener('click', async () => {
+          approve.disabled = true;
+          const { error: updateError } = await supabase
             .from('riddles')
             .update({ approved: true })
             .eq('id', riddle.id);
+          if (updateError) {
+            approve.disabled = false;
+            setStatus('❌ Could not approve: ' + updateError.message, 'red');
+            return;
+          }
           card.remove();
-        };
+          if (!panel.children.length) setStatus('✅ Nothing waiting for review.', 'green');
+        });
+
+        card.append(q, a, meta, approve);
         panel.appendChild(card);
       });
     }
 
-    loadRiddles();
+    async function init() {
+      const { data: { session } } = await supabase.auth.getSession();
 
-    window.supabase
-      .channel('riddles')
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'riddles' }, loadRiddles)
-      .subscribe();
+      if (!session) {
+        window.location.replace('login.html');
+        return;
+      }
+
+      const email = (session.user.email || '').toLowerCase();
+      if (!MODERATORS.includes(email)) {
+        await supabase.auth.signOut();
+        setStatus('❌ This account is not a moderator. Please log in with a moderator account.', 'red');
+        return;
+      }
+
+      signOutBtn.hidden = false;
+      signOutBtn.addEventListener('click', async () => {
+        await supabase.auth.signOut();
+        window.location.replace('login.html');
+      });
+
+      loadRiddles();
+    }
+
+    init().catch(err => setStatus('❌ Something went wrong: ' + err.message, 'red'));
   </script>
 </body>
 </html>
