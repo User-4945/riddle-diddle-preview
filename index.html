@@ -79,7 +79,7 @@
     applyTheme(localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
 
     // Helpers
-    const POINTS = { easy: 10, medium: 20, hard: 30 };
+    const POINTS = { easy: 10, medium: 20, hard: 30, unknown: 10 };
     const today = new Date().toISOString().slice(0, 10);
     const dayNumber = Math.floor(Date.parse(today) / 86400000);
     const $ = id => document.getElementById(id);
@@ -91,15 +91,23 @@
     let riddle = null;
 
     async function loadDaily() {
-      const { data, error } = await supabase.from('riddles').select('*').eq('approved', true).order('id');
+      const { count, error: countError } = await supabase
+        .from('riddles').select('*', { count: 'exact', head: true }).eq('approved', true);
+      if (countError || !count) {
+        $('daily-status').textContent = '⚠️ Could not load today\'s riddle. Please try again later.';
+        return;
+      }
+      const index = dayNumber % count;
+      const { data, error } = await supabase
+        .from('riddles').select('*').eq('approved', true).order('id').range(index, index);
       if (error || !data || data.length === 0) {
         $('daily-status').textContent = '⚠️ Could not load today\'s riddle. Please try again later.';
         return;
       }
-      riddle = data[dayNumber % data.length];
+      riddle = data[0];
       $('daily-status').textContent = 'Riddle of the day';
       $('daily-question').textContent = riddle.question;
-      $('daily-meta').textContent = `${riddle.difficulty} • ${POINTS[riddle.difficulty]} points`;
+      $('daily-meta').textContent = `${riddle.difficulty} • ${POINTS[riddle.difficulty] ?? 10} points`;
       $('daily-meta').hidden = false;
 
       if (localStorage.getItem('solved-' + today) === riddle.id + '') {
@@ -118,7 +126,7 @@
         return;
       }
       if (guess === normalize(riddle.answer)) {
-        $('feedback').textContent = `✅ Correct! +${POINTS[riddle.difficulty]} points`;
+        $('feedback').textContent = `✅ Correct! +${POINTS[riddle.difficulty] ?? 10} points`;
         $('feedback').style.color = 'green';
         $('answer-area').hidden = true;
         $('save-area').hidden = false;
@@ -139,7 +147,7 @@
       $('save-score').disabled = true;
       const { error } = await supabase.from('scores').insert({
         name: name.slice(0, 20),
-        points: POINTS[riddle.difficulty],
+        points: POINTS[riddle.difficulty] ?? 10,
         riddle_id: riddle.id
       });
       if (error) {

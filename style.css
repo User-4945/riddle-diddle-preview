@@ -326,3 +326,19 @@ footer {
 .actions button { width: auto; margin: 0; }
 .danger { background: #b91c1c; }
 .danger:hover { background: #991b1b; }
+
+/* Archive search and paging */
+.archive-search { margin-bottom: 1.25rem; }
+.archive-search label { display: block; font-weight: 700; margin-bottom: 0.35rem; }
+.archive-search input {
+  width: 100%;
+  padding: 0.75rem 0.9rem;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+.archive-search p { color: var(--muted); margin: 0.5rem 0 0; font-size: 0.95rem; min-height: 1.2em; }
+.load-more { text-align: center; margin: 1.5rem 0; }
+.load-more button { width: auto; padding: 0.75rem 1.5rem; }
