@@ -1,0 +1,27 @@
+{
+  "name": "riddle-diddle-desktop",
+  "productName": "Riddle Diddle",
+  "version": "0.1.0",
+  "description": "Early access desktop app for Riddle Diddle",
+  "author": "FUN Studios",
+  "license": "MIT",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "app.vercel.riddlediddle",
+    "productName": "Riddle Diddle",
+    "files": ["main.js", "offline.html", "package.json"],
+    "directories": { "output": "dist" },
+    "win": { "target": ["nsis", "portable"] },
+    "mac": { "target": ["dmg"], "category": "public.app-category.games" },
+    "linux": { "target": ["AppImage", "deb"], "category": "Game", "maintainer": "FUN Studios" },
+    "artifactName": "RiddleDiddle-${version}-${os}-${arch}.${ext}"
+  }
+}
