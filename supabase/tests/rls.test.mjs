@@ -51,11 +51,13 @@ before(async () => {
   `);
   await db.exec(readFileSync(new URL('../migrations/20261226000000_accounts.sql', import.meta.url), 'utf8'));
   await db.exec(`grant select, insert, update, delete on public.admins, public.user_progress to authenticated;
-                 grant select, insert on public.scores to anon;`);
+                 grant select, insert on public.scores to anon;`);   // mimic Supabase default grants
+  await db.exec(readFileSync(new URL('../migrations/20261226130000_members_only_leaderboard.sql', import.meta.url), 'utf8'));
 });
 
-test('migration is re-runnable', async () => {
-  await db.exec(readFileSync(new URL('../migrations/20261226000000_accounts.sql', import.meta.url), 'utf8'));
+test('migrations are re-runnable', async () => {
+  for (const f of ['20261226000000_accounts.sql', '20261226130000_members_only_leaderboard.sql'])
+    await db.exec(readFileSync(new URL('../migrations/' + f, import.meta.url), 'utf8'));
 });
 
 test('existing admin email was seeded into admins; others were not', async () => {
@@ -97,14 +99,25 @@ test('riddles: public sees approved only; admin sees all; moderation is admin-on
   await as('authenticated', ADMIN, "insert into public.riddles (question, answer, approved) values ('Imported','i',true)");
 });
 
-test('scores: guests and members can add; cannot impersonate; only admin deletes', async () => {
-  await as('anon', '', "insert into public.scores (name, points) values ('guest', 10)");
-  await as('authenticated', ALICE, "insert into public.scores (name, points, user_id) values ('alice', 20, $1)", [ALICE]);
-  await fails(as('authenticated', ALICE, "insert into public.scores (name, points, user_id) values ('x', 20, $1)", [BOB]));
+test('scores: members only, own id only, one per day, only admin deletes', async () => {
+  // guests can no longer post scores, with or without a user id
+  await fails(as('anon', '', "insert into public.scores (name, points) values ('guest', 10)"));
   await fails(as('anon', '', "insert into public.scores (name, points, user_id) values ('x', 20, $1)", [BOB]));
-  await fails(as('anon', '', "insert into public.scores (name, points) values ('x', 999)"));
-  await fails(as('anon', '', "insert into public.scores (name, points) values ('', 10)"));
+  // members can post their own
+  await as('authenticated', ALICE, "insert into public.scores (name, points, user_id) values ('alice', 20, $1)", [ALICE]);
+  await as('authenticated', BOB, "insert into public.scores (name, points, user_id) values ('bob', 30, $1)", [BOB]);
+  // ...but not as someone else, without an id, out of range, or with an empty name
+  await fails(as('authenticated', ALICE, "insert into public.scores (name, points, user_id) values ('x', 20, $1)", [BOB]));
+  await fails(as('authenticated', ALICE, "insert into public.scores (name, points) values ('x', 20)"));
+  await fails(as('authenticated', ALICE, "insert into public.scores (name, points, user_id) values ('x', 999, $1)", [ALICE]));
+  await fails(as('authenticated', ALICE, "insert into public.scores (name, points, user_id) values ('', 10, $1)", [ALICE]));
+  // one score per member per day
+  await fails(as('authenticated', ALICE, "insert into public.scores (name, points, user_id) values ('alice', 10, $1)", [ALICE]));
+  // everyone can read; the leaderboard view totals per member
   assert.equal((await as('anon', '', 'select * from public.scores')).rows.length, 2);
+  const lb = (await as('anon', '', 'select name, points from public.leaderboard order by points desc')).rows;
+  assert.deepEqual(lb.map((r) => [r.name, r.points]), [['bob', 30], ['alice', 20]]);
+  // only admins delete
   assert.equal((await as('authenticated', ALICE, 'delete from public.scores returning 1')).rows.length, 0);
   assert.equal((await as('authenticated', ADMIN, 'delete from public.scores returning 1')).rows.length, 2);
 });

@@ -62,3 +62,48 @@ export function defaultDisplayName(email) {
   const base = String(email || 'player').split('@')[0].replace(/[^\p{L}\p{N}_ .-]/gu, '').trim();
   return (base || 'player').slice(0, 20);
 }
+
+// ---------- answer matching ----------
+export function normalizeAnswer(text) {
+  return String(text ?? '').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, '').replace(/\s+/g, ' ').trim().replace(/^(a|an|the)\s+/, '');
+}
+
+export function editDistance(a, b) {
+  if (a === b) return 0;
+  const prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let diag = prev[0];
+    prev[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const tmp = prev[j];
+      prev[j] = Math.min(prev[j] + 1, prev[j - 1] + 1, diag + (a[i - 1] === b[j - 1] ? 0 : 1));
+      diag = tmp;
+    }
+  }
+  return prev[b.length];
+}
+
+/**
+ * Is the guess the answer, or close enough?
+ * Returns 'exact', 'close' or null.
+ *  - ignores case, punctuation and a leading a/an/the
+ *  - tolerates small typos: 1 edit for answers of 5-7 letters, 2 for 8+ letters (none for very short answers)
+ *  - accepts the answer inside a short sentence ("it is a clock"), whole words only
+ */
+export function matchAnswer(guess, answer) {
+  const g = normalizeAnswer(guess), a = normalizeAnswer(answer);
+  if (!g || !a) return null;
+  if (g === a) return 'exact';
+  const allowed = a.length <= 4 ? 0 : a.length <= 7 ? 1 : 2;
+  if (allowed && editDistance(g, a) <= allowed) return 'close';
+  if (a.length >= 4) {
+    const words = g.split(' ');
+    const needle = a.split(' ');
+    if (words.length <= needle.length + 5) {
+      for (let i = 0; i + needle.length <= words.length; i++) {
+        if (words.slice(i, i + needle.length).join(' ') === a) return 'close';
+      }
+    }
+  }
+  return null;
+}

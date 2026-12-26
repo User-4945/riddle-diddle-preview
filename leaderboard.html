@@ -22,7 +22,8 @@
 
   <main>
     <section class="riddle-card">
-      <h2>Top scores</h2>
+      <h2>Top players</h2>
+      <p class="hint">Members only. <a href="account.html">Log in or sign up</a> to join the board.</p>
       <ol id="leaderboard" class="leaderboard"><li>Loading…</li></ol>
       <p id="status"></p>
     </section>
@@ -55,10 +56,10 @@
 
     async function loadLeaderboard() {
       const { data, error } = await supabase
-        .from('scores')
-        .select('name, points, created_at')
+        .from('leaderboard')
+        .select('name, points, days_solved, last_scored')
         .order('points', { ascending: false })
-        .order('created_at', { ascending: true })
+        .order('last_scored', { ascending: true })
         .limit(20);
 
       list.textContent = '';
@@ -67,7 +68,7 @@
         return;
       }
       if (!data || data.length === 0) {
-        status.textContent = 'No scores yet. Be the first on the board!';
+        status.textContent = 'No scores yet. Log in and be the first on the board!';
         return;
       }
       data.forEach(row => {
@@ -77,7 +78,7 @@
         const pts = document.createElement('span');
         pts.textContent = ` · ${row.points} pts`;
         const when = document.createElement('small');
-        when.textContent = ' · ' + new Date(row.created_at).toLocaleDateString('en-GB');
+        when.textContent = ` · ${row.days_solved} day${row.days_solved === 1 ? '' : 's'} solved`;
         li.append(name, pts, when);
         list.appendChild(li);
       });
