@@ -4,9 +4,10 @@
   <meta charset="UTF-8" />
   <title>Riddle Diddle 🧩</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A playful riddle-solving website with daily challenges, leaderboard tracking, and community submissions." />
   <link rel="stylesheet" href="style.css" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🧩%3C/text%3E%3C/svg%3E" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
 </head>
 <body>
   <button id="theme-toggle" aria-label="Toggle theme">🌙</button>
@@ -14,61 +15,155 @@
   <header>
     <h1>🧩 Riddle Diddle</h1>
     <nav class="nav-buttons">
-      <a href="create.html">✏️ Create</a>
+      <a href="create.html">✏️ Submit</a>
       <a href="archive.html">📚 Archive</a>
+      <a href="leaderboard.html">🏆 Leaderboard</a>
       <a href="about.html">💡 About</a>
     </nav>
   </header>
 
   <main>
     <section class="hero">
-      <h2>Welcome to Riddle Diddle</h2>
-      <p>Challenge your mind. Share your cleverness. Explore riddles from around the world.</p>
+      <h2>Today's challenge</h2>
+      <p>One riddle a day. Solve it, claim your points, and climb the leaderboard.</p>
+    </section>
+
+    <section class="riddle-card" aria-live="polite">
+      <p id="daily-status">Loading today's riddle…</p>
+      <p><strong id="daily-question"></strong></p>
+      <p id="daily-meta" class="tag" hidden></p>
+
+      <div id="answer-area" hidden>
+        <label for="answer">Your answer</label>
+        <input type="text" id="answer" placeholder="Type your answer…" autocomplete="off" />
+        <button id="submit-answer" type="button">Check answer</button>
+      </div>
+
+      <p id="feedback"></p>
+
+      <div id="save-area" hidden>
+        <label for="player-name">Your name for the leaderboard</label>
+        <input type="text" id="player-name" maxlength="20" placeholder="e.g. Sayul" />
+        <button id="save-score" type="button">Save my points</button>
+      </div>
+    </section>
+
+    <section class="featured">
       <div class="cta-buttons">
         <a href="create.html" class="cta-button">Submit a Riddle</a>
         <a href="archive.html" class="cta-button secondary">Browse Riddles</a>
       </div>
     </section>
-
-    <section class="featured">
-      <h3>✨ Featured Riddles</h3>
-      <div class="riddle-grid">
-        <div class="riddle-card">
-          <p><strong>What has keys but can't open locks?</strong></p>
-          <span class="tag">Category: Logic</span>
-        </div>
-        <div class="riddle-card">
-          <p><strong>I speak without a mouth and hear without ears. What am I?</strong></p>
-          <span class="tag">Category: Logic</span>
-        </div>
-        <div class="riddle-card">
-          <p><strong>The more you take, the more you leave behind. What am I?</strong></p>
-          <span class="tag">Category: Abstract</span>
-        </div>
-      </div>
-    </section>
   </main>
 
   <footer>
-    <p>FUN Studios • Built for curious minds</p>
+    <p>FUN Studios • Powered by curiosity</p>
   </footer>
 
-  <script>
-    const toggleBtn = document.getElementById("theme-toggle");
-    const body = document.body;
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+    const supabase = createClient(
+      'https://kvnadhknocxbcbiyobil.supabase.co',
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt2bmFkaGtub2N4YmNiaXlvYmlsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyMTgwNzAsImV4cCI6MjExMzc5NDA3MH0.TOhkJGIEFTQ80AosYDTMdACmE2TIE1ysoJWUarzE6yg'
+    );
+
+    // Theme
+    const toggleBtn = document.getElementById('theme-toggle');
     function applyTheme(theme) {
-      body.classList.toggle("dark", theme === "dark");
-      toggleBtn.textContent = theme === "dark" ? "🌞" : "🌙";
-      localStorage.setItem("theme", theme);
+      document.body.classList.toggle('dark', theme === 'dark');
+      toggleBtn.textContent = theme === 'dark' ? '🌞' : '🌙';
+      localStorage.setItem('theme', theme);
     }
-    toggleBtn.addEventListener("click", () => {
-      const newTheme = body.classList.contains("dark") ? "light" : "dark";
-      applyTheme(newTheme);
-    });
-    window.addEventListener("load", () => {
-      const savedTheme = localStorage.getItem("theme");
-      applyTheme(savedTheme || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
-    });
+    toggleBtn.addEventListener('click', () => applyTheme(document.body.classList.contains('dark') ? 'light' : 'dark'));
+    applyTheme(localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+
+    // Helpers
+    const POINTS = { easy: 10, medium: 20, hard: 30 };
+    const today = new Date().toISOString().slice(0, 10);
+    const dayNumber = Math.floor(Date.parse(today) / 86400000);
+    const $ = id => document.getElementById(id);
+
+    function normalize(text) {
+      return text.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, '').replace(/\s+/g, ' ').trim().replace(/^(a|an|the)\s+/, '');
+    }
+
+    let riddle = null;
+
+    async function loadDaily() {
+      const { data, error } = await supabase.from('riddles').select('*').eq('approved', true).order('id');
+      if (error || !data || data.length === 0) {
+        $('daily-status').textContent = '⚠️ Could not load today\'s riddle. Please try again later.';
+        return;
+      }
+      riddle = data[dayNumber % data.length];
+      $('daily-status').textContent = 'Riddle of the day';
+      $('daily-question').textContent = riddle.question;
+      $('daily-meta').textContent = `${riddle.difficulty} • ${POINTS[riddle.difficulty]} points`;
+      $('daily-meta').hidden = false;
+
+      if (localStorage.getItem('solved-' + today) === riddle.id + '') {
+        $('feedback').textContent = '✅ You already solved today\'s riddle. Come back tomorrow!';
+        $('feedback').style.color = 'var(--teal)';
+      } else {
+        $('answer-area').hidden = false;
+      }
+    }
+
+    function checkAnswer() {
+      const guess = normalize($('answer').value);
+      if (!guess) {
+        $('feedback').textContent = '❌ Please enter an answer.';
+        $('feedback').style.color = 'red';
+        return;
+      }
+      if (guess === normalize(riddle.answer)) {
+        $('feedback').textContent = `✅ Correct! +${POINTS[riddle.difficulty]} points`;
+        $('feedback').style.color = 'green';
+        $('answer-area').hidden = true;
+        $('save-area').hidden = false;
+        $('player-name').focus();
+      } else {
+        $('feedback').textContent = '❌ Not quite. Try again!';
+        $('feedback').style.color = 'red';
+      }
+    }
+
+    async function saveScore() {
+      const name = $('player-name').value.trim();
+      if (!name) {
+        $('feedback').textContent = '❌ Please enter a name.';
+        $('feedback').style.color = 'red';
+        return;
+      }
+      $('save-score').disabled = true;
+      const { error } = await supabase.from('scores').insert({
+        name: name.slice(0, 20),
+        points: POINTS[riddle.difficulty],
+        riddle_id: riddle.id
+      });
+      if (error) {
+        $('feedback').textContent = '❌ Could not save your score. Please try again.';
+        $('feedback').style.color = 'red';
+        $('save-score').disabled = false;
+        return;
+      }
+      localStorage.setItem('solved-' + today, riddle.id + '');
+      $('save-area').hidden = true;
+      $('feedback').innerHTML = '';
+      const link = document.createElement('a');
+      link.href = 'leaderboard.html';
+      link.textContent = '🏆 Saved! See the leaderboard';
+      $('feedback').appendChild(link);
+      $('feedback').style.color = 'var(--teal)';
+    }
+
+    $('submit-answer').addEventListener('click', checkAnswer);
+    $('answer').addEventListener('keydown', e => { if (e.key === 'Enter') checkAnswer(); });
+    $('save-score').addEventListener('click', saveScore);
+    $('player-name').addEventListener('keydown', e => { if (e.key === 'Enter') saveScore(); });
+
+    loadDaily();
   </script>
 </body>
 </html>
