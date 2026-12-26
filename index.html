@@ -40,6 +40,11 @@
         <button id="submit-answer" type="button">Check answer</button>
       </div>
 
+      <div id="choice-area" hidden role="group" aria-labelledby="choice-label">
+        <p id="choice-label"><strong>Almost! Which word did you mean?</strong></p>
+        <div id="choice-buttons" class="actions"></div>
+      </div>
+
       <p id="feedback"></p>
 
     </section>
@@ -117,30 +122,67 @@
       }
     }
 
+    function onSolved(note) {
+      const pts = POINTS[riddle.difficulty] ?? 10;
+      $('feedback').textContent = `✅ Correct! +${pts} points.${note || ''}`;
+      $('feedback').style.color = 'green';
+      $('answer-area').hidden = true;
+      $('choice-area').hidden = true;
+      if (member) { saveMemberScore(); return; }
+      // Guests can play, but only members get on the leaderboard.
+      localStorage.setItem('solved-' + today, riddle.id + '');
+      const note2 = document.createElement('p');
+      note2.append('Want your score on the leaderboard? ');
+      const link = document.createElement('a');
+      link.href = 'account.html';
+      link.textContent = 'Log in or sign up';
+      note2.append(link, ' (free). Your progress on this device will be added to your account.');
+      $('feedback').after(note2);
+    }
+
+    // The guess is a spelling away from the answer: ask which word the player meant.
+    function askWhichWord(typed) {
+      const options = [
+        { label: typed, correct: false },
+        { label: riddle.answer, correct: true },
+      ].sort(() => Math.random() - 0.5);
+      const box = $('choice-buttons');
+      box.replaceChildren();
+      for (const o of options) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = o.label;
+        btn.addEventListener('click', () => {
+          if (o.correct) {
+            onSolved(' You picked the exact answer.');
+          } else {
+            $('choice-area').hidden = true;
+            $('answer-area').hidden = false;
+            $('feedback').textContent = '❌ Not quite. Try again!';
+            $('feedback').style.color = 'red';
+            $('answer').focus();
+          }
+        });
+        box.appendChild(btn);
+      }
+      $('feedback').textContent = '';
+      $('answer-area').hidden = true;
+      $('choice-area').hidden = false;
+      box.firstChild.focus();
+    }
+
     function checkAnswer() {
-      if (!$('answer').value.trim()) {
+      const typed = $('answer').value.trim();
+      if (!typed) {
         $('feedback').textContent = '❌ Please enter an answer.';
         $('feedback').style.color = 'red';
         return;
       }
-      const result = matchAnswer($('answer').value, riddle.answer);
-      if (result) {
-        const pts = POINTS[riddle.difficulty] ?? 10;
-        const close = result === 'close' ? ` Close enough! The exact answer was "${riddle.answer}".` : '';
-        $('feedback').textContent = `✅ Correct! +${pts} points.${close}`;
-        $('feedback').style.color = 'green';
-        $('answer-area').hidden = true;
-        if (member) { saveMemberScore(); return; }
-        // Guests can play, but only members get on the leaderboard.
-        localStorage.setItem('solved-' + today, riddle.id + '');
-        const note = document.createElement('p');
-        note.append('Want your score on the leaderboard? ');
-        const link = document.createElement('a');
-        link.href = 'account.html';
-        link.textContent = 'Log in or sign up';
-        note.append(link, ' (free). Your progress on this device will be added to your account.');
-        $('feedback').after(note);
-      } else {
+      const result = matchAnswer(typed, riddle.answer);
+      if (result === 'exact') onSolved();
+      else if (result === 'close') onSolved(` Close enough! The exact answer was "${riddle.answer}".`);
+      else if (result === 'typo') askWhichWord(typed);
+      else {
         $('feedback').textContent = '❌ Not quite. Try again!';
         $('feedback').style.color = 'red';
       }

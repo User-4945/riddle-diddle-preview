@@ -85,7 +85,8 @@ export function editDistance(a, b) {
 
 /**
  * Is the guess the answer, or close enough?
- * Returns 'exact', 'close' or null.
+ * Returns 'exact', 'typo', 'close' or null.
+ *  'typo'  = a spelling away from the answer; the page asks the player which word they meant
  *  - ignores case, punctuation and a leading a/an/the
  *  - tolerates small typos: 1 edit for answers of 5-7 letters, 2 for 8+ letters (none for very short answers)
  *  - accepts the answer inside a short sentence ("it is a clock"), whole words only
@@ -95,7 +96,7 @@ export function matchAnswer(guess, answer) {
   if (!g || !a) return null;
   if (g === a) return 'exact';
   const allowed = a.length <= 4 ? 0 : a.length <= 7 ? 1 : 2;
-  if (allowed && editDistance(g, a) <= allowed) return 'close';
+  if (allowed && editDistance(g, a) <= allowed) return 'typo';
   if (a.length >= 4) {
     const words = g.split(' ');
     const needle = a.split(' ');

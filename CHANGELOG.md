@@ -1,5 +1,10 @@
 # Changelog
 
+## Website update (no desktop release needed)
+- When a guess is only a spelling away from the answer (for example "castle" for "cattle"), the daily challenge now asks
+  "Which word did you mean?" with both words as buttons. Picking the exact answer counts; picking the typed word does not.
+  Answers inside a short sentence are still accepted directly.
+
 ## v0.2.4 (early access)
 - Renamed to "Riddle Fiddle" (and "Riddle Fiddle Classic" for the simpler site). Web addresses, repository names and the
   installer ID are unchanged so links and in-app updates keep working. The desktop app keeps its existing data folder,
