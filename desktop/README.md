@@ -1,6 +1,6 @@
-# Riddle Diddle Desktop (early access)
+# Riddle Fiddle Desktop (early access)
 
-A small Electron app that opens the Riddle Diddle Preview site in its own window.
+A small Electron app that opens the Riddle Fiddle site in its own window.
 
 ## Run it locally
     cd desktop

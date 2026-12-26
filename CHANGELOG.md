@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+- Renamed the product to "Riddle Fiddle" (and the simpler site to "Riddle Fiddle Classic"). Web addresses, repository
+  names and the installer ID are unchanged so links and in-app updates keep working. The desktop app keeps its existing
+  data folder, so you stay logged in. The new desktop name arrives with the next desktop release.
+
 ## v0.2.3 (early access)
 
 This release also supersedes v0.2.1 (installer wizard, icon, first-run setup), which was published earlier today.

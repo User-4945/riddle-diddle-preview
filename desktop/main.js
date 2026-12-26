@@ -15,6 +15,9 @@ const PARTITION = 'persist:riddle-diddle';   // keeps the Supabase login between
 const APP_URL_PREFIX = pathToFileURL(__dirname + path.sep).href;
 const IS_DEV = !app.isPackaged;
 
+// The product was renamed from "Riddle Diddle"; keep using the old data folder so logins and settings survive the update.
+app.setPath('userData', path.join(app.getPath('appData'), 'Riddle Diddle'));
+
 app.enableSandbox();
 
 // Treat the remote site as untrusted: https + exact host only (URL parsing, not string prefixes).
@@ -42,7 +45,7 @@ const panels = {};
 function createMain() {
   mainWin = new BrowserWindow({
     width: 1100, height: 800, minWidth: 380, minHeight: 560,
-    title: 'Riddle Diddle',
+    title: 'Riddle Fiddle',
     icon: ICON,
     webPreferences: {
       partition: PARTITION, contextIsolation: true, nodeIntegration: false, sandbox: true,
@@ -86,8 +89,8 @@ function openPanel(name, title, size) {
   panels[name] = win;
 }
 const openSettings = () => openPanel('settings', 'Settings', [520, 560]);
-const openAbout = () => openPanel('about', 'About Riddle Diddle', [460, 480]);
-const openSetup = () => openPanel('setup', 'Welcome to Riddle Diddle', [520, 540]);
+const openAbout = () => openPanel('about', 'About Riddle Fiddle', [460, 480]);
+const openSetup = () => openPanel('setup', 'Welcome to Riddle Fiddle', [520, 540]);
 
 // ---------- updates ----------
 autoUpdater.autoDownload = false;
@@ -148,7 +151,7 @@ ipcMain.handle('open-external', (e, url) => { if (trusted(e) && typeof url === '
 function buildMenu() {
   const isMac = process.platform === 'darwin';
   const appItems = [
-    { label: 'About Riddle Diddle', click: openAbout },
+    { label: 'About Riddle Fiddle', click: openAbout },
     { label: 'Check for Updates…', click: () => { openSettings(); checkForUpdates(); } },
     { label: 'Settings…', accelerator: 'CmdOrCtrl+,', click: openSettings },
     { label: 'Sign out and clear app data', click: async () => {
@@ -159,7 +162,7 @@ function buildMenu() {
     isMac ? { role: 'quit' } : { role: 'quit', label: 'Exit' },
   ];
   const template = [
-    { label: isMac ? 'Riddle Diddle' : 'File', submenu: appItems },
+    { label: isMac ? 'Riddle Fiddle' : 'File', submenu: appItems },
     { label: 'View', submenu: [
       { label: 'Home', accelerator: 'CmdOrCtrl+H', click: () => mainWin && mainWin.loadURL(SITE) },
       { role: 'reload' }, { role: 'togglefullscreen' }, { type: 'separator' },
@@ -168,7 +171,7 @@ function buildMenu() {
     { label: 'Help', submenu: [
       { label: 'Report an issue or suggest a feature', click: () => openExternalSafe('https://github.com/User-4945/riddle-diddle-preview/issues/new/choose') },
       { label: 'Release notes', click: () => openExternalSafe(RELEASES) },
-      ...(isMac ? [] : [{ type: 'separator' }, { label: 'About Riddle Diddle', click: openAbout }]),
+      ...(isMac ? [] : [{ type: 'separator' }, { label: 'About Riddle Fiddle', click: openAbout }]),
     ] },
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));

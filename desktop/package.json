@@ -1,8 +1,8 @@
 {
   "name": "riddle-diddle-desktop",
-  "productName": "Riddle Diddle",
+  "productName": "Riddle Fiddle",
   "version": "0.2.3",
-  "description": "Early access desktop app for Riddle Diddle",
+  "description": "Early access desktop app for Riddle Fiddle",
   "author": "FUN Studios",
   "license": "MIT",
   "homepage": "https://riddle-diddle-preview.vercel.app",
@@ -21,7 +21,7 @@
   },
   "build": {
     "appId": "app.vercel.riddlediddle",
-    "productName": "Riddle Diddle",
+    "productName": "Riddle Fiddle",
     "files": [
       "main.js",
       "preload.js",
@@ -60,7 +60,7 @@
       "allowElevation": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Riddle Diddle",
+      "shortcutName": "Riddle Fiddle",
       "runAfterFinish": true,
       "deleteAppDataOnUninstall": false,
       "installerIcon": "build/icon.ico",
@@ -83,7 +83,7 @@
       "maintainer": "FUN Studios",
       "icon": "build/icon.png"
     },
-    "artifactName": "RiddleDiddle-${version}-${os}-${arch}.${ext}",
+    "artifactName": "RiddleFiddle-${version}-${os}-${arch}.${ext}",
     "icon": "build/icon.png",
     "asar": true,
     "electronFuses": {

@@ -15,7 +15,7 @@ window.desktop.getSettings().then((s) => {
         case "none": status.textContent = "You are up to date."; mode = "check"; btn.textContent = "Check for updates"; break;
         case "available": status.textContent = "Version " + s.version + " is available."; mode = "download"; btn.textContent = "Update now"; break;
         case "downloading": status.textContent = "Downloading… " + s.percent + "%"; fill.style.width = s.percent + "%"; btn.disabled = true; break;
-        case "downloaded": status.textContent = "Version " + s.version + " is ready. The installer will run and Riddle Diddle will restart."; mode = "install"; btn.textContent = "Install and restart"; break;
+        case "downloaded": status.textContent = "Version " + s.version + " is ready. The installer will run and Riddle Fiddle will restart."; mode = "install"; btn.textContent = "Install and restart"; break;
         case "error": status.textContent = "Update problem: " + s.message; mode = "check"; btn.textContent = "Try again"; break;
         default: mode = "check"; btn.textContent = "Check for updates";
       }
