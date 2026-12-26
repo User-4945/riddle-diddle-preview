@@ -32,10 +32,11 @@ test('answers: exact, case, punctuation and articles', () => {
   assert.equal(matchAnswer('  ECHO ', 'echo'), 'exact');
 });
 test('answers: small typos are accepted for longer answers', () => {
-  assert.equal(matchAnswer('peano', 'piano'), 'close');        // 5 letters, 1 edit
-  assert.equal(matchAnswer('elefant', 'elephant'), 'close');   // 8 letters, 2 edits
-  assert.equal(matchAnswer('refrigarator', 'refrigerator'), 'close');
-  assert.equal(matchAnswer('keybord', 'keyboard'), 'close');
+  assert.equal(matchAnswer('peano', 'piano'), 'typo');        // 5 letters, 1 edit
+  assert.equal(matchAnswer('elefant', 'elephant'), 'typo');   // 8 letters, 2 edits
+  assert.equal(matchAnswer('refrigarator', 'refrigerator'), 'typo');
+  assert.equal(matchAnswer('keybord', 'keyboard'), 'typo');
+  assert.equal(matchAnswer('castle', 'cattle'), 'typo');      // a different real word: the page asks which one was meant
 });
 test('answers: short answers must be exact, and different words are rejected', () => {
   assert.equal(matchAnswer('bat', 'cat'), null);
@@ -48,7 +49,7 @@ test('answers: the answer inside a short sentence counts, but only as whole word
   assert.equal(matchAnswer('I think it is a clock', 'a clock'), 'close');
   assert.equal(matchAnswer('maybe the shadow', 'shadow'), 'close');
   assert.equal(matchAnswer('pianos are loud and big and heavy and old', 'piano'), null);
-  assert.equal(matchAnswer('shadows', 'shadow'), 'close');     // typo rule
+  assert.equal(matchAnswer('shadows', 'shadow'), 'typo');
   assert.equal(matchAnswer('a hat in the clockwork', 'clock'), null);
 });
 test('edit distance', () => {
