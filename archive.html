@@ -60,6 +60,33 @@
       return text.replace(/[,()*%\\]/g, ' ').trim();
     }
 
+    // Long text is shortened on the card with a Show full button.
+    const MAX_QUESTION = 280;
+    const MAX_ANSWER = 200;
+
+    function clampText(p, full, max) {
+      if (!full || full.length <= max) {
+        p.textContent = full || '';
+        return null;
+      }
+      const short = full.slice(0, max).replace(/\s+\S*$/, '') + '…';
+      let expanded = false;
+      p.textContent = short;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'more-btn';
+      btn.textContent = 'Show full';
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        expanded = !expanded;
+        p.textContent = expanded ? full : short;
+        btn.textContent = expanded ? 'Show less' : 'Show full';
+      });
+      // Keep Enter and Space on the button from also flipping the card
+      btn.addEventListener('keydown', e => e.stopPropagation());
+      return btn;
+    }
+
     function makeCard(riddle) {
       const card = document.createElement('div');
       card.className = 'flashcard';
@@ -75,15 +102,20 @@
           <div class="flashcard-face front">
             <p class="flashcard-label">Riddle${meta ? ' · ' + meta : ''}</p>
             ${riddle.source === 'Community' ? '<span class="badge-fan">👥 Fan-made</span>' : ''}
-            <p class="flashcard-text">${esc(riddle.question)}</p>
+            <p class="flashcard-text"></p>
             <span class="flashcard-hint">Tap or press Enter to reveal</span>
           </div>
           <div class="flashcard-face back">
             <p class="flashcard-label">Answer</p>
-            <p class="flashcard-text">${esc(riddle.answer)}</p>
+            <p class="flashcard-text"></p>
           </div>
         </div>
       `;
+      const frontText = card.querySelector('.front .flashcard-text');
+      const backText = card.querySelector('.back .flashcard-text');
+      frontText.after(clampText(frontText, riddle.question, MAX_QUESTION) || '');
+      backText.after(clampText(backText, riddle.answer, MAX_ANSWER) || '');
+
       const flip = () => {
         const flipped = card.classList.toggle('flipped');
         card.setAttribute('aria-pressed', String(flipped));
