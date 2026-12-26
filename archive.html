@@ -60,6 +60,7 @@
           <div class="flashcard-inner">
             <div class="flashcard-face front">
               <p class="flashcard-label">Riddle · ${esc(riddle.difficulty)} · ${esc(riddle.category)}</p>
+              ${riddle.source === 'Community' ? '<span class="badge-fan">👥 Fan-made</span>' : ''}
               <p class="flashcard-text">${esc(riddle.question)}</p>
               <span class="flashcard-hint">Tap or press Enter to reveal</span>
             </div>
