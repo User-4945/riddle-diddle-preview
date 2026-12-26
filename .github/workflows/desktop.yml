@@ -1,12 +1,46 @@
 name: Build desktop app
+# Pushing to this branch builds the app on Windows, macOS and Linux. If the version in desktop/package.json has not been
+# released yet, the installers are published as a prerelease named v<version>; otherwise it is a build-only check.
 on:
   push:
-    tags: ['desktop-v*']
+    branches: [desktop-releases]
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Allow Electron's sandbox on the runner
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Packaged app smoke test (Settings, About and Setup windows)
+        run: sudo apt-get install -y xvfb >/dev/null && desktop/test/smoke.sh
+
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.decide.outputs.publish }}
+      version: ${{ steps.decide.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: decide
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION=$(node -p "require('./desktop/package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "v$VERSION already exists: build only, no publish"; echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "v$VERSION is new: will publish"; echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
   build:
+    needs: [smoke, plan]
     strategy:
       fail-fast: false
       matrix:
@@ -21,23 +55,22 @@ jobs:
         with:
           node-version: 22
       - run: npm install
-      # Only main (or a desktop-v* tag) may publish a release. Any other branch builds and uploads artifacts only.
       - name: Build and publish prerelease
-        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/desktop-v')
+        if: needs.plan.outputs.publish == 'true'
         run: npx electron-builder --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CSC_IDENTITY_AUTO_DISCOVERY: false
-      - name: Build only (no publish)
-        if: github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/desktop-v')
+      - name: Build only (version already released)
+        if: needs.plan.outputs.publish != 'true'
         run: npx electron-builder --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: false
-      - name: Upload build output (non-publishing builds)
-        if: github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/desktop-v')
+      - name: Upload build output (build-only runs)
+        if: needs.plan.outputs.publish != 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: riddle-diddle-${{ matrix.os }}
+          name: riddle-fiddle-${{ matrix.os }}
           path: |
             desktop/dist/*.exe
             desktop/dist/*.dmg
