@@ -1,4 +1,4 @@
-# 🧠 Riddle Diddle
+# 🧠 Riddle Fiddle
 
 A small static website for solving riddles. Pick a difficulty, type your answer, and build a streak as you get them right.
 
