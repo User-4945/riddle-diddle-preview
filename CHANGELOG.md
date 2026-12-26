@@ -1,5 +1,8 @@
 # Changelog
 
+> Desktop app changes are now tracked on the `desktop-releases` branch (`desktop/CHANGELOG.md`). Entries below that
+> mention the desktop app are history.
+
 ## v0.2.5 (desktop)
 - Fixed: the Settings, About and Setup windows opened blank in v0.2.3 and v0.2.4. A hardening option
   (`grantFileProtocolExtraPrivileges` off) stopped the app reading its own bundled pages. It is back to the default; all

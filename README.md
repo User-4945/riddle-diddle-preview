@@ -70,3 +70,7 @@ Setup for a new Supabase project: apply `supabase/migrations/*.sql`, then see th
 - Points are computed by the client, like the leaderboard, so a determined user could cheat their own score.
   Server-side answer checking would need answers hidden from the client; that is future work.
 - Security headers live in `vercel.json`.
+
+## Desktop app
+The desktop app and its build pipeline now live on the [`desktop-releases`](../../tree/desktop-releases) branch. Releases
+are still published in this repository's Releases, so installed apps keep updating.
